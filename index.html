@@ -1,0 +1,408 @@
+<style>
+.qris-box {
+  max-width: 600px;
+  margin: 20px auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  font-family: Arial, sans-serif;
+}
+
+.qris-box h2 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.qris-label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.qris-input, .qris-textarea, .qris-select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+.qris-btn {
+  width: 100%;
+  padding: 12px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.qris-btn:hover {
+  background: #005fcc;
+}
+
+.fee-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.fee-type {
+  flex: 1;
+}
+
+.fee-value {
+  flex: 2;
+}
+
+#previewQR {
+  text-align: center;
+  margin-top: 20px;
+  padding: 20px;
+  background: #f9f9f9;
+  border-radius: 12px;
+}
+
+#previewQR img {
+  width: 260px;
+  margin-top: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.optional-section {
+  margin-bottom: 15px;
+  padding: 15px;
+  background: #f9f9f9;
+  border-radius: 10px;
+  border: 1px solid #eee;
+}
+
+.text-preview {
+  margin-top: 15px;
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  border: 1px dashed #ccc;
+}
+
+#canvasPreview {
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  max-width: 300px;
+  margin: 10px auto;
+}
+
+.text-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.text-option input[type="color"] {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.color-label {
+  font-size: 14px;
+  color: #666;
+}
+</style>
+
+<div class="qris-box">
+  <h2>QRIS Converter dengan Teks Visual</h2>
+
+  <label class="qris-label">Upload Gambar QR:</label>
+  <input type="file" id="qrImage" class="qris-input" accept="image/*">
+
+  <label class="qris-label">String QRIS:</label>
+  <textarea id="qrString" class="qris-textarea" rows="4"></textarea>
+
+  <label class="qris-label">Nominal Dasar (Rp):</label>
+  <input type="number" id="amount" class="qris-input" placeholder="Contoh: 10000">
+
+  <label class="qris-label">Fee Tambahan (Opsional):</label>
+  <div class="fee-container">
+    <div class="fee-type">
+      <select id="feeType" class="qris-select" onchange="toggleFeeInput()">
+        <option value="percent">Persen (%)</option>
+        <option value="fixed">Rupiah (Rp)</option>
+        <option value="both">Keduanya</option>
+      </select>
+    </div>
+    <div class="fee-value" id="feePercentContainer">
+      <input type="number" id="feePercent" class="qris-input" placeholder="Misal: 0.7 (kosongkan jika tidak ada)">
+    </div>
+  </div>
+
+  <div id="fixedFeeContainer" style="display:none;">
+    <label class="qris-label">Fee Tetap (Rp):</label>
+    <input type="number" id="feeFixed" class="qris-input" placeholder="Misal: 500 (kosongkan jika tidak ada)">
+  </div>
+
+  <div class="optional-section">
+    <h3 style="margin-top: 0; margin-bottom: 15px;">Teks Visual pada QR</h3>
+    
+    <label class="qris-label">Teks Atas (Custom - Opsional):</label>
+    <input type="text" id="topText" class="qris-input" placeholder="Contoh: Toko ABC, Invoice #001, atau kosongkan">
+    
+    <div class="text-option">
+      <label class="qris-label">Warna Teks Atas:</label>
+      <input type="color" id="topTextColor" value="#000000">
+      <span class="color-label">Hitam</span>
+    </div>
+    
+    <div class="text-option">
+      <label class="qris-label">Warna Teks Bawah:</label>
+      <input type="color" id="bottomTextColor" value="#007bff">
+      <span class="color-label">Biru</span>
+    </div>
+    
+    <small style="color: #666;">Teks bawah akan otomatis menampilkan nominal akhir</small>
+  </div>
+
+  <button class="qris-btn" onclick="generateQRIS()">Generate QR dengan Teks</button>
+
+  <button class="qris-btn" id="downloadBtn" style="display:none;" onclick="downloadQR()">Download QR dengan Teks</button>
+
+  <div id="previewQR">
+    <h3>Preview QR dengan Teks:</h3>
+    <canvas id="canvasPreview" width="300" height="340"></canvas>
+    <div id="textPreview" class="text-preview"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr"></script>
+
+<script>
+/* ================= CRC ================= */
+function crc16(str) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+            if (crc & 0x8000) crc = (crc << 1) ^ 0x1021;
+            else crc <<= 1;
+            crc &= 0xFFFF;
+        }
+    }
+    return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+/* ================= Toggle Fee Input ================= */
+function toggleFeeInput() {
+    const feeType = document.getElementById("feeType").value;
+    const fixedFeeContainer = document.getElementById("fixedFeeContainer");
+    const feePercentInput = document.getElementById("feePercent");
+    
+    if (feeType === "percent") {
+        feePercentInput.placeholder = "Misal: 0.7 (kosongkan jika tidak ada)";
+        fixedFeeContainer.style.display = "none";
+    } else if (feeType === "fixed") {
+        feePercentInput.placeholder = "Misal: 500 (kosongkan jika tidak ada)";
+        fixedFeeContainer.style.display = "none";
+    } else if (feeType === "both") {
+        feePercentInput.placeholder = "Persen (%) misal: 0.7 (kosongkan jika tidak ada)";
+        fixedFeeContainer.style.display = "block";
+    }
+}
+
+/* ================= Decode QR ================= */
+async function decodeQRImage(file) {
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0);
+
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(data.data, canvas.width, canvas.height);
+
+    return code ? code.data : null;
+}
+
+document.getElementById("qrImage").addEventListener("change", async function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    const result = await decodeQRImage(file);
+    if (!result) {
+        alert("Gagal membaca QR.");
+        return;
+    }
+
+    document.getElementById("qrString").value = result;
+});
+
+/* ================= Generate QR dengan Teks Visual ================= */
+let finalQR = "";
+let finalAmount = 0;
+let canvasImageURL = "";
+
+async function generateQRIS() {
+    let baseQR = document.getElementById("qrString").value.trim();
+    const nominal = parseInt(document.getElementById("amount").value || 0);
+    const feeType = document.getElementById("feeType").value;
+    const feePercent = parseFloat(document.getElementById("feePercent").value || 0);
+    const feeFixed = parseInt(document.getElementById("feeFixed").value || 0);
+    const topText = document.getElementById("topText").value.trim();
+    const topTextColor = document.getElementById("topTextColor").value;
+    const bottomTextColor = document.getElementById("bottomTextColor").value;
+
+    if (!baseQR) return alert("String QR kosong.");
+    if (!nominal) return alert("Nominal belum diisi.");
+
+    // Hitung total berdasarkan jenis fee
+    finalAmount = nominal;
+    let feeDetail = "Tanpa fee tambahan";
+    let hasFee = false;
+    
+    if (feeType === "percent") {
+        if (feePercent > 0) {
+            const feeAmount = Math.round(nominal * (feePercent / 100));
+            finalAmount = nominal + feeAmount;
+            feeDetail = `Fee: ${feePercent}% (Rp ${feeAmount.toLocaleString("id-ID")})`;
+            hasFee = true;
+        }
+    } 
+    else if (feeType === "fixed") {
+        if (feePercent > 0) {
+            finalAmount = nominal + feePercent;
+            feeDetail = `Fee: Rp ${feePercent.toLocaleString("id-ID")}`;
+            hasFee = true;
+        }
+    }
+    else if (feeType === "both") {
+        const hasPercentFee = feePercent > 0;
+        const hasFixedFee = feeFixed > 0;
+        
+        if (hasPercentFee || hasFixedFee) {
+            const feePercentAmount = hasPercentFee ? Math.round(nominal * (feePercent / 100)) : 0;
+            const fixedFeeAmount = hasFixedFee ? feeFixed : 0;
+            finalAmount = nominal + feePercentAmount + fixedFeeAmount;
+            
+            if (hasPercentFee && hasFixedFee) {
+                feeDetail = `Fee: ${feePercent}% (Rp ${feePercentAmount.toLocaleString("id-ID")}) + Rp ${fixedFeeAmount.toLocaleString("id-ID")}`;
+            } else if (hasPercentFee) {
+                feeDetail = `Fee: ${feePercent}% (Rp ${feePercentAmount.toLocaleString("id-ID")})`;
+            } else if (hasFixedFee) {
+                feeDetail = `Fee: Rp ${fixedFeeAmount.toLocaleString("id-ID")}`;
+            }
+            hasFee = true;
+        }
+    }
+
+    // Hapus CRC lama
+    baseQR = baseQR.replace(/6304.{4}$/i, "");
+
+    // Tambahkan tag 54 (nominal)
+    const amountStr = String(finalAmount);
+    const len = amountStr.length.toString().padStart(2, "0");
+    const tag54 = "54" + len + amountStr;
+
+    // Susun ulang QR tanpa CRC
+    let newQR = baseQR + tag54 + "6304";
+
+    // Hitung CRC baru  
+    const crc = crc16(newQR);
+
+    finalQR = newQR + crc;
+
+    // Generate QR code image
+    const qrImageURL = `https://quickchart.io/qr?text=${encodeURIComponent(finalQR)}&size=260&margin=1&format=png`;
+    
+    // Buat gambar QR dengan teks
+    await createQRWithText(qrImageURL, topText, finalAmount, topTextColor, bottomTextColor);
+
+    // Tampilkan informasi
+    let previewHTML = `
+        <p><b>Nominal akhir: Rp ${finalAmount.toLocaleString("id-ID")}</b></p>
+        ${hasFee ? `<p><small>${feeDetail}</small></p>` : ''}
+        ${topText ? `<p><small>Teks atas: "${topText}"</small></p>` : ''}
+    `;
+    
+    document.getElementById("textPreview").innerHTML = previewHTML;
+    document.getElementById("downloadBtn").style.display = "block";
+}
+
+/* ================= Buat QR dengan Teks di Canvas ================= */
+async function createQRWithText(qrImageURL, topText, amount, topColor, bottomColor) {
+    const canvas = document.getElementById("canvasPreview");
+    const ctx = canvas.getContext("2d");
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Set background putih
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Load QR image
+    const qrImage = new Image();
+    qrImage.crossOrigin = "anonymous";
+    
+    return new Promise((resolve) => {
+        qrImage.onload = function() {
+            // Hitung posisi untuk QR (rata tengah)
+            const qrSize = 260;
+            const qrX = (canvas.width - qrSize) / 2;
+            const qrY = 40; // Beri space untuk teks atas
+            
+            // Gambar QR
+            ctx.drawImage(qrImage, qrX, qrY, qrSize, qrSize);
+            
+            // Setup font
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            // Gambar teks atas (jika ada)
+            if (topText) {
+                ctx.font = "bold 16px Arial";
+                ctx.fillStyle = topColor;
+                ctx.fillText(topText, canvas.width / 2, 20);
+            }
+            
+            // Gambar teks bawah (nominal)
+            ctx.font = "bold 18px Arial";
+            ctx.fillStyle = bottomColor;
+            
+            // Format nominal dengan pemisah ribuan
+            const formattedAmount = "Rp " + amount.toLocaleString("id-ID");
+            ctx.fillText(formattedAmount, canvas.width / 2, canvas.height - 20);
+            
+            // Simpan URL untuk download
+            canvasImageURL = canvas.toDataURL("image/png");
+            resolve();
+        };
+        
+        qrImage.src = qrImageURL;
+    });
+}
+
+/* ================= Download PNG ================= */
+function downloadQR() {
+    const link = document.createElement("a");
+    link.href = canvasImageURL;
+    link.download = `QRIS_${finalAmount}.png`;
+    link.click();
+}
+
+// Inisialisasi
+toggleFeeInput();
+</script>
