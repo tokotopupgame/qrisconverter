@@ -1,6 +1,6 @@
-# Pengubah QRIS
+# QRIS Converter — Statis ke Dinamis
 
-Halaman web sederhana untuk mengubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pembeli tinggal memindai dan membayar, tanpa mengetik nominal sendiri.
+Halaman web sederhana untuk mengubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi. Pembeli tinggal memindai dan membayar, tanpa mengetik nominal sendiri.
 
 Tersedia dalam Bahasa Indonesia dan Bahasa Inggris. Bahasa bisa diganti lewat tombol **ID / EN** di kanan atas, tanpa memuat ulang halaman.
 
@@ -33,9 +33,9 @@ Halaman ini statis, jadi bisa ditayangkan di mana saja yang bisa menyajikan berk
 
 ---
 
-# QRIS Converter (English)
+# QRIS Converter — Static to Dynamic (English)
 
-A simple web page that turns a regular QRIS code into one with the amount already filled in. The buyer only has to scan and pay, without typing the amount.
+A simple web page that turns a static QRIS code into a dynamic one with the amount already filled in. The buyer only has to scan and pay, without typing the amount.
 
 Available in Indonesian and English. Switch language with the **ID / EN** buttons at the top right, without reloading the page.
 
