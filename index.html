@@ -1,629 +1,972 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QRIS.SH // TERMINAL CONVERTER</title>
-  
-  <!-- Font: Geist & Geist Mono (Fallback to Inter/JetBrains Mono) -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  
-  <style>
-    /* ========== SKILLS DARK MONO SYSTEM ========== */
-    :root {
-      --primary: #EDEDED;
-      --secondary: #9A9A9A;
-      --tertiary: #5A5A5A;
-      --neutral: #000000;
-      --surface: #111111;
-      --on-surface: #EDEDED;
-      --error: #FF5A5F;
-      --border: #2A2A2A;
-      --muted: #6E6E6E;
-      
-      --font-main: 'Inter', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
-      
-      --radius-sm: 4px;
-      --radius-md: 8px;
-      --radius-full: 9999px;
-      
-      --transition: 150ms ease;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      background-color: var(--neutral);
-      color: var(--on-surface);
-      font-family: var(--font-mono); 
-      line-height: 1.5;
-      padding: 64px 24px;
-    }
-
-    .container {
-      max-width: 800px;
-      margin: 0 auto;
-    }
-
-    h1 {
-      font-family: var(--font-main);
-      font-size: 64px;
-      font-weight: 700;
-      line-height: 1.05;
-      letter-spacing: -0.04em;
-      margin-bottom: 32px;
-      color: var(--primary);
-      text-transform: uppercase;
-    }
-
-    h3 {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--secondary);
-      margin-bottom: 12px;
-    }
-
-    .card {
-      background-color: var(--neutral);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 32px;
-      margin-bottom: 64px;
-    }
-
-    .tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 32px;
-      gap: 24px;
-    }
-
-    .tab {
-      padding: 8px 0;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      border-bottom: 2px solid transparent;
-      transition: var(--transition);
-    }
-
-    .tab.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--secondary);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background-color: var(--neutral);
-      border: 1px solid var(--border);
-      color: var(--on-surface);
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      border-radius: var(--radius-sm);
-      transition: var(--transition);
-    }
-
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--secondary);
-    }
-
-    /* Area Upload & Animasi */
-    .upload-zone {
-      border: 1px dashed var(--border);
-      padding: 40px;
-      text-align: center;
-      border-radius: var(--radius-sm);
-      transition: all 0.3s ease;
-      background: var(--surface);
-      cursor: pointer;
-    }
-
-    .upload-zone.dragover {
-      border-color: var(--primary);
-      background: var(--neutral);
-      transform: scale(1.01);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 16px;
-      height: 40px;
-      font-family: var(--font-mono);
-      font-size: 15px;
-      font-weight: 500;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: var(--transition);
-      border: none;
-      gap: 8px;
-      text-decoration: none;
-    }
-
-    .btn-primary {
-      background-color: var(--primary);
-      color: var(--neutral);
-    }
-
-    .btn-primary:hover {
-      background-color: #FFFFFF;
-    }
-
-    .btn-secondary {
-      background-color: var(--neutral);
-      color: var(--on-surface);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background-color: var(--surface);
-    }
-
-    .btn-full {
-      width: 100%;
-    }
-
-    .camera-box {
-      position: relative;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      aspect-ratio: 16/9;
-      margin-bottom: 20px;
-    }
-
-    #cameraPreview {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: grayscale(1) contrast(1.2);
-    }
-
-    .scan-overlay {
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 0 1000px rgba(0,0,0,0.5);
-      width: 200px; height: 200px;
-      pointer-events: none;
-    }
-
-    .scan-line {
-      position: absolute;
-      width: 100%;
-      height: 1px;
-      background: var(--primary);
-      top: 0;
-      animation: scanner 2s linear infinite;
-    }
-
-    @keyframes scanner {
-      0% { top: 0; opacity: 0; }
-      50% { opacity: 1; }
-      100% { top: 100%; opacity: 0; }
-    }
-
-    #previewSection {
-      margin-top: 32px;
-      border-top: 1px solid var(--border);
-      padding-top: 32px;
-      text-align: center;
-    }
-
-    #canvasPreview {
-      background: #FFF;
-      padding: 10px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 20px;
-      max-width: 100%;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-top: 20px;
-      text-align: left;
-    }
-
-    .data-table th {
-      color: var(--secondary);
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .data-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      color: var(--on-surface);
-    }
-
-    .hidden { display: none !important; }
-
-    .footer {
-      border-top: 1px solid var(--border);
-      padding-top: 64px;
-      margin-top: 64px;
-    }
-
-    .social-links {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 12px;
-    }
-
-    .social-link {
-      color: var(--secondary);
-      text-decoration: none;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .social-link:hover {
-      color: var(--primary);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pengubah QRIS — Tambah Nominal ke QRIS</title>
+<meta name="description" content="Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pindai dengan kamera, unggah gambar, atau tempel isinya. Semua proses berjalan di perangkat ini.">
+<meta name="theme-color" content="#0b3b8f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pengubah QRIS — Tambah Nominal ke QRIS">
+<meta property="og:description" content="Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, langsung dari perangkat ini.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b8f'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23fff'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23e63329'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23fff'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23fff'/%3E%3Crect x='24' y='24' width='3' height='3' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#17202b; --muted:#44536a; --line:#c9d3e0; --bg:#eef2f7; --card:#fff;
+  --blue:#0b3b8f; --blue-dark:#082c6b; --red:#c81e1e; --green:#0b6e39;
+  --soft:#e8eef7; --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.55;
+}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 18px}
+.brand{display:flex;gap:12px;align-items:center;min-width:0}
+.mark{flex:0 0 auto;width:46px;height:46px;border-radius:11px;background:var(--blue);display:grid;place-items:center}
+h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em}
+.lead{margin:14px 0 20px;color:var(--muted);font-size:17px}
+.lang{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+.lang button{
+  border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;
+  min-width:48px;min-height:40px;border-radius:999px;cursor:pointer;padding:6px 12px;
+}
+.lang button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+h2{font-size:19px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+h2 .no{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
+  display:grid;place-items:center;font-size:15px;font-weight:700;
+}
+section+section{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.tab{
+  font:inherit;font-weight:600;min-height:52px;padding:8px 6px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--muted);
+}
+.tab[aria-selected="true"]{background:var(--soft);border-color:var(--blue);color:var(--blue-dark)}
+.camera-box{
+  position:relative;background:#101722;border-radius:var(--radius);overflow:hidden;
+  aspect-ratio:4/3;display:grid;place-items:center;
+}
+.camera-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camera-hint{color:#dbe4f0;text-align:center;padding:24px;max-width:320px;margin:0}
+.frame{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(58vw,220px);height:min(58vw,220px);border:3px solid #fff;border-radius:16px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none;
+}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.row .btn{flex:1 1 140px}
+.btn{
+  font:inherit;font-weight:650;min-height:50px;padding:10px 18px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  text-decoration:none;text-align:center;
+}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:active{background:var(--blue-dark)}
+.btn-ghost{background:#fff;color:var(--blue-dark);border-color:var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn-big{width:100%;min-height:56px;font-size:17px;margin-top:20px}
+.upload{
+  width:100%;font:inherit;cursor:pointer;background:#fff;color:var(--ink);
+  border:2px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;
+}
+.upload.drag{border-color:var(--blue);background:var(--soft)}
+.upload strong{display:block;font-size:17px;margin-bottom:4px}
+.upload span{color:var(--muted)}
+label{display:block;font-weight:650;margin:0 0 7px}
+.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
+.field{margin-bottom:18px}
+input,select,textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px;
+}
+textarea{resize:vertical;min-height:96px;word-break:break-all}
+::placeholder{color:#5b6b82;opacity:1}
+:focus-visible{outline:3px solid #7aa5e8;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr;gap:0 16px}
+.found{
+  margin-top:14px;background:#e9f6ee;border:1px solid #a9d8ba;color:#084d28;
+  border-radius:12px;padding:12px 14px;
+}
+.status{margin-top:16px;border-radius:12px;padding:12px 14px;display:none}
+.status.show{display:block}
+.status.ok{background:#e9f6ee;border:1px solid #a9d8ba;color:#084d28}
+.status.err{background:#fdecec;border:1px solid #f3b3b3;color:#7a1010}
+.status.info{background:var(--soft);border:1px solid var(--line);color:var(--blue-dark)}
+.result{text-align:center}
+.result canvas{max-width:min(100%,380px);height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.details{margin:18px auto 4px;max-width:440px;text-align:left}
+.details div{display:flex;justify-content:space-between;gap:18px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.details dt{color:var(--muted)}
+.details dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere}
+.stale{color:var(--red);font-weight:600}
+.note{color:var(--muted);margin:22px 2px 0}
+footer{color:var(--muted);font-size:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
+footer a{color:var(--blue-dark);font-weight:600}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (min-width:600px){
+  .wrap{padding:36px 24px 56px}
+  .card{padding:30px 32px}
+  h1{font-size:34px}
+  .grid{grid-template-columns:1fr 1fr}
+  .camera-box{aspect-ratio:16/9}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 32 32"><rect x="2" y="2" width="11" height="11" fill="#fff"/><rect x="19" y="2" width="11" height="11" fill="#e63329"/><rect x="2" y="19" width="11" height="11" fill="#fff"/><rect x="20" y="20" width="4" height="4" fill="#fff"/><rect x="26" y="26" width="4" height="4" fill="#fff"/></svg>
+      </span>
+      <h1 data-i18n="title">Pengubah QRIS</h1>
+    </div>
+    <div class="lang" role="group" aria-label="Bahasa / Language">
+      <button type="button" id="langId" aria-pressed="true">ID</button>
+      <button type="button" id="langEn" aria-pressed="false">EN</button>
+    </div>
+  </header>
 
-  <div class="container">
-    <header>
-      <h3>SKILLS.SH // QRIS-TOOL v1.0</h3>
-      <h1>CONVERTER</h1>
-    </header>
+  <p class="lead" data-i18n="lead">Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.</p>
 
-    <div class="card">
-      <div class="tabs">
-        <div class="tab active" data-tab="camera">SCAN_CAMERA</div>
-        <div class="tab" data-tab="upload">UPLOAD_IMG</div>
-        <div class="tab" data-tab="manual">MANUAL_INPUT</div>
+  <main class="card">
+    <section aria-labelledby="step1">
+      <h2 id="step1"><span class="no" aria-hidden="true">1</span><span data-i18n="step1">Ambil QRIS-nya</span></h2>
+
+      <div class="tabs" role="tablist" data-i18n-aria="chooseWay" aria-label="Pilih cara mengambil QRIS">
+        <button type="button" class="tab" role="tab" id="tab-camera" aria-controls="panel-camera" aria-selected="true" data-tab="camera" data-i18n="tabCamera">Kamera</button>
+        <button type="button" class="tab" role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" data-tab="upload" data-i18n="tabUpload">Gambar</button>
+        <button type="button" class="tab" role="tab" id="tab-manual" aria-controls="panel-manual" aria-selected="false" tabindex="-1" data-tab="manual" data-i18n="tabManual">Tempel isi</button>
       </div>
 
-      <!-- Tab: Camera -->
-      <div class="tab-content" id="cameraContent">
+      <div id="panel-camera" role="tabpanel" aria-labelledby="tab-camera">
         <div class="camera-box">
-          <video id="cameraPreview" autoplay playsinline></video>
-          <div class="scan-overlay">
-            <div class="scan-line"></div>
-          </div>
+          <video id="cameraPreview" autoplay muted playsinline></video>
+          <p class="camera-hint" id="cameraHint" data-i18n="cameraHint">Kamera belum menyala. Tekan tombol di bawah, lalu arahkan ke kode QRIS.</p>
+          <div class="frame hidden" id="cameraFrame" aria-hidden="true"></div>
         </div>
-        <div class="form-group" style="display: flex; gap: 12px;">
-          <button class="btn btn-primary" id="startCamera">START_CAM</button>
-          <button class="btn btn-secondary hidden" id="stopCamera">STOP</button>
-          <button class="btn btn-secondary hidden" id="switchCamera">SWITCH</button>
-        </div>
-      </div>
-
-      <!-- Tab: Upload -->
-      <div class="tab-content hidden" id="uploadContent">
-        <div class="form-group">
-          <label>File Selection</label>
-          <div class="upload-zone" id="dropZone">
-            <i class="fas fa-cloud-upload-alt" style="font-size: 24px; margin-bottom: 10px;"></i>
-            <p style="font-size: 13px; color: var(--secondary);">DRAP_DROP_FILE_HERE or CLICK_TO_SELECT</p>
-            <input type="file" id="qrImage" accept="image/*" style="display: none;">
-          </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" id="startCamera" data-i18n="startCamera">Nyalakan kamera</button>
+          <button type="button" class="btn btn-ghost hidden" id="switchCamera" data-i18n="switchCamera">Ganti kamera</button>
+          <button type="button" class="btn btn-ghost hidden" id="stopCamera" data-i18n="stopCamera">Matikan kamera</button>
         </div>
       </div>
 
-      <!-- Tab: Manual -->
-      <div class="tab-content hidden" id="manualContent">
-        <div class="form-group">
-          <label>QRIS RAW STRING</label>
-          <textarea id="qrString" rows="3" placeholder="000201010211266..."></textarea>
+      <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" class="hidden">
+        <button type="button" class="upload" id="dropZone">
+          <strong data-i18n="uploadTitle">Pilih gambar QRIS</strong>
+          <span data-i18n="uploadHint">Tekan di sini untuk memilih gambar, atau seret gambarnya ke kotak ini.</span>
+        </button>
+        <input class="sr" type="file" id="qrImage" accept="image/*" tabindex="-1" aria-hidden="true">
+        <p class="hint" data-i18n="uploadNote">Gambar yang jelas dan tidak miring lebih mudah dibaca. Ukuran paling besar 20 MB.</p>
+      </div>
+
+      <div id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" class="hidden">
+        <div class="field">
+          <label for="qrString" data-i18n="manualLabel">Isi kode QRIS</label>
+          <textarea id="qrString" rows="4" spellcheck="false" autocomplete="off" placeholder="000201010211266..." aria-describedby="manualHint"></textarea>
+          <p class="hint" id="manualHint" data-i18n="manualHint">Tempel isi kode QRIS di sini kalau kamu sudah punya isinya dalam bentuk tulisan.</p>
         </div>
       </div>
 
-      <!-- Parameters -->
-      <div class="form-group">
-        <label>Base Amount (IDR)</label>
-        <input type="text" id="amount" placeholder="0.00" inputmode="numeric">
+      <div class="found hidden" id="foundBox" aria-live="polite"></div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section aria-labelledby="step2">
+      <h2 id="step2"><span class="no" aria-hidden="true">2</span><span data-i18n="step2">Isi nominalnya</span></h2>
+
+      <div class="field">
+        <label for="amount" data-i18n="amountLabel">Nominal pembayaran (Rp)</label>
+        <input type="text" id="amount" inputmode="numeric" autocomplete="off" placeholder="25.000" aria-describedby="amountHint">
+        <p class="hint" id="amountHint" data-i18n="amountHint">Tulis angka saja, tanpa sen. Contoh: 25000.</p>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-        <div class="form-group">
-          <label>Fee Type</label>
+      <div class="grid">
+        <div class="field">
+          <label for="feeType" data-i18n="feeTypeLabel">Biaya tambahan</label>
           <select id="feeType">
-            <option value="none">NO_FEE</option>
-            <option value="percent">PERCENTAGE (%)</option>
-            <option value="fixed">FIXED_IDR</option>
-            <option value="both">COMBO_FEE</option>
+            <option value="none" data-i18n="feeNone">Tidak ada</option>
+            <option value="percent" data-i18n="feePercent">Persen dari nominal</option>
+            <option value="fixed" data-i18n="feeFixed">Jumlah tetap (Rp)</option>
+            <option value="both" data-i18n="feeBoth">Persen dan jumlah tetap</option>
           </select>
         </div>
-        <div class="form-group hidden" id="feeValueContainer">
-          <label id="feeValueLabel">Value</label>
-          <input type="number" id="feePercent" placeholder="0.7">
+        <div class="field hidden" id="feePercentField">
+          <label for="feePercent" data-i18n="feePercentLabel">Biaya persen (%)</label>
+          <input type="text" id="feePercent" inputmode="decimal" autocomplete="off" placeholder="0,7">
+        </div>
+        <div class="field hidden" id="feeFixedField">
+          <label for="feeFixed" data-i18n="feeFixedLabel">Biaya tetap (Rp)</label>
+          <input type="text" id="feeFixed" inputmode="numeric" autocomplete="off" placeholder="500">
+        </div>
+        <div class="field">
+          <label for="topText" data-i18n="storeLabel">Nama di gambar (boleh kosong)</label>
+          <input type="text" id="topText" maxlength="40" autocomplete="off" data-i18n-ph="storePlaceholder" placeholder="Kosongkan untuk nama dari QRIS">
         </div>
       </div>
 
-      <div class="form-group hidden" id="fixedFeeContainer">
-        <label>Fixed Fee Amount (IDR)</label>
-        <input type="number" id="feeFixed" placeholder="500">
+      <button type="button" class="btn btn-primary btn-big" id="generateBtn" data-i18n="generate">Buat QRIS baru</button>
+    </section>
+
+    <section class="result hidden" id="resultSection" aria-labelledby="step3">
+      <h2 id="step3"><span class="no" aria-hidden="true">3</span><span data-i18n="step3">Periksa, lalu unduh</span></h2>
+      <canvas id="canvasPreview" width="720" height="860" role="img" data-i18n-aria="resultAlt" aria-label="Gambar QRIS baru dengan nominal yang sudah terisi"></canvas>
+      <dl class="details" id="resultData"></dl>
+      <p class="stale hidden" id="staleNote" data-i18n="stale">Ada isian yang berubah. Buat QRIS baru lagi sebelum mengunduh.</p>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="downloadBtn" data-i18n="download">Unduh gambar</button>
+        <button type="button" class="btn btn-ghost" id="copyBtn" data-i18n="copy">Salin isi kode</button>
       </div>
+    </section>
+  </main>
 
-      <!-- Theme/Custom -->
-      <div style="margin-top: 32px; border-top: 1px solid var(--border); padding-top: 24px;">
-        <h3>Custom Affordances</h3>
-        <div style="margin-top: 12px;">
-          <div class="form-group">
-            <label>Store Name (Header Text)</label>
-            <input type="text" id="topText" placeholder="LEAVE_BLANK_FOR_NONE">
-          </div>
-        </div>
-      </div>
+  <p class="note" data-i18n="privacy">Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.</p>
 
-      <button class="btn btn-primary btn-full" onclick="generateQRIS()" style="margin-top: 20px;">
-        EXECUTE_GENERATE
-      </button>
+  <footer>
+    <p data-i18n="disclaimer">Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.</p>
+    <p><a href="https://github.com/tokotopupgame/qrisconverter" data-i18n="sourceLink">Lihat kode halaman ini di GitHub</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
 
-      <!-- Output -->
-      <div id="previewSection" class="hidden">
-        <h3>OUTPUT_PREVIEW</h3>
-        <canvas id="canvasPreview" width="300" height="340"></canvas>
-        
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Key</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody id="resultData"></tbody>
-        </table>
+  var STRINGS = {
+    id: {
+      pageTitle: "Pengubah QRIS — Tambah Nominal ke QRIS",
+      pageDesc: "Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pindai dengan kamera, unggah gambar, atau tempel isinya. Semua proses berjalan di perangkat ini.",
+      title: "Pengubah QRIS",
+      lead: "Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.",
+      step1: "Ambil QRIS-nya",
+      chooseWay: "Pilih cara mengambil QRIS",
+      tabCamera: "Kamera",
+      tabUpload: "Gambar",
+      tabManual: "Tempel isi",
+      cameraHint: "Kamera belum menyala. Tekan tombol di bawah, lalu arahkan ke kode QRIS.",
+      cameraOn: "Arahkan kamera ke kode QRIS.",
+      startCamera: "Nyalakan kamera",
+      switchCamera: "Ganti kamera",
+      stopCamera: "Matikan kamera",
+      uploadTitle: "Pilih gambar QRIS",
+      uploadHint: "Tekan di sini untuk memilih gambar, atau seret gambarnya ke kotak ini.",
+      uploadNote: "Gambar yang jelas dan tidak miring lebih mudah dibaca. Ukuran paling besar 20 MB.",
+      manualLabel: "Isi kode QRIS",
+      manualHint: "Tempel isi kode QRIS di sini kalau kamu sudah punya isinya dalam bentuk tulisan.",
+      step2: "Isi nominalnya",
+      amountLabel: "Nominal pembayaran (Rp)",
+      amountHint: "Tulis angka saja, tanpa sen. Contoh: 25000.",
+      feeTypeLabel: "Biaya tambahan",
+      feeNone: "Tidak ada",
+      feePercent: "Persen dari nominal",
+      feeFixed: "Jumlah tetap (Rp)",
+      feeBoth: "Persen dan jumlah tetap",
+      feePercentLabel: "Biaya persen (%)",
+      feeFixedLabel: "Biaya tetap (Rp)",
+      storeLabel: "Nama di gambar (boleh kosong)",
+      storePlaceholder: "Kosongkan untuk nama dari QRIS",
+      generate: "Buat QRIS baru",
+      generating: "Sedang membuat…",
+      step3: "Periksa, lalu unduh",
+      resultAlt: "Gambar QRIS baru dengan nominal yang sudah terisi",
+      stale: "Ada isian yang berubah. Buat QRIS baru lagi sebelum mengunduh.",
+      download: "Unduh gambar",
+      copy: "Salin isi kode",
+      privacy: "Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.",
+      disclaimer: "Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.",
+      sourceLink: "Lihat kode halaman ini di GitHub",
+      found: "QRIS terbaca",
+      merchant: "Nama penerima",
+      city: "Kota",
+      baseAmount: "Nominal awal",
+      feeAmount: "Biaya tambahan",
+      total: "Total yang dibayar",
+      okScanned: "Berhasil. QRIS sudah terbaca, sekarang isi nominalnya di langkah 2.",
+      okMade: "QRIS baru sudah jadi. Periksa nama penerima dan totalnya, lalu unduh gambarnya.",
+      okCopied: "Isi kode QRIS sudah tersalin.",
+      errNoQr: "Belum ada QRIS yang terbaca. Pindai, pilih gambar, atau tempel isinya dulu di langkah 1.",
+      errNotQris: "Kode ini terbaca, tetapi isinya bukan QRIS yang benar. Periksa lagi kodenya, atau coba QRIS yang lain.",
+      errBadCrc: "Isi QRIS ini rusak atau ada huruf yang hilang, jadi tidak aman dipakai. Ambil ulang QRIS aslinya.",
+      errCurrency: "QRIS ini bukan untuk pembayaran rupiah, jadi nominalnya tidak bisa diubah di sini.",
+      errAmount: "Isi nominalnya dulu dengan angka yang lebih dari nol.",
+      errAmountBig: "Nominalnya terlalu besar. Paling besar Rp9.999.999.999.999.",
+      errFeePercent: "Biaya persen harus antara 0 sampai 100. Contoh: 0,7.",
+      errFeeFixed: "Biaya tetap harus angka nol atau lebih.",
+      errNoCodeInImage: "Tidak ada kode QR yang terbaca di gambar itu. Coba gambar yang lebih jelas, lebih dekat, dan tidak miring.",
+      errImageType: "Berkas itu bukan gambar. Pilih gambar QRIS, misalnya hasil tangkapan layar atau foto.",
+      errImageBig: "Gambarnya terlalu besar, lebih dari 20 MB. Kecilkan dulu, atau pakai tangkapan layar.",
+      errImageOpen: "Gambar itu tidak bisa dibuka di perangkat ini. Coba simpan sebagai JPG atau PNG, lalu pilih lagi.",
+      errCameraDenied: "Izin kamera ditolak. Izinkan kamera di pengaturan peramban, atau pakai cara Gambar dan Tempel isi.",
+      errCameraNone: "Tidak ada kamera yang ditemukan di perangkat ini. Pakai cara Gambar atau Tempel isi saja.",
+      errCameraBusy: "Kamera sedang dipakai aplikasi lain. Tutup dulu aplikasi itu, lalu coba lagi.",
+      errCameraUnsupported: "Kamera tidak bisa dipakai dari halaman ini. Buka halaman ini lewat alamat https, atau pakai cara Gambar dan Tempel isi.",
+      errMake: "QRIS baru gagal dibuat. Periksa lagi isianmu, lalu coba sekali lagi.",
+      errCopy: "Isi kode tidak bisa disalin otomatis di perangkat ini.",
+      reading: "Sedang membaca gambar…",
+      money: function (n) { return "Rp" + n.toLocaleString("id-ID"); }
+    },
+    en: {
+      pageTitle: "QRIS Converter — Add an Amount to a QRIS Code",
+      pageDesc: "Turn a regular QRIS code into one with the amount already filled in. Scan it with your camera, upload an image, or paste its contents. Everything runs on this device.",
+      title: "QRIS Converter",
+      lead: "Turn a regular QRIS code into one with the amount already filled in, so the buyer only has to scan and pay.",
+      step1: "Get the QRIS code",
+      chooseWay: "Choose how to get the QRIS code",
+      tabCamera: "Camera",
+      tabUpload: "Image",
+      tabManual: "Paste contents",
+      cameraHint: "The camera is off. Tap the button below, then point it at the QRIS code.",
+      cameraOn: "Point the camera at the QRIS code.",
+      startCamera: "Turn camera on",
+      switchCamera: "Switch camera",
+      stopCamera: "Turn camera off",
+      uploadTitle: "Choose a QRIS image",
+      uploadHint: "Tap here to choose an image, or drag the image into this box.",
+      uploadNote: "A clear, straight image is easier to read. Maximum size is 20 MB.",
+      manualLabel: "QRIS code contents",
+      manualHint: "Paste the QRIS code contents here if you already have them as text.",
+      step2: "Enter the amount",
+      amountLabel: "Payment amount (Rp)",
+      amountHint: "Numbers only, with no cents. Example: 25000.",
+      feeTypeLabel: "Extra fee",
+      feeNone: "None",
+      feePercent: "Percentage of the amount",
+      feeFixed: "Fixed amount (Rp)",
+      feeBoth: "Percentage and fixed amount",
+      feePercentLabel: "Percentage fee (%)",
+      feeFixedLabel: "Fixed fee (Rp)",
+      storeLabel: "Name on the image (optional)",
+      storePlaceholder: "Leave empty for the QRIS name",
+      generate: "Create new QRIS",
+      generating: "Creating…",
+      step3: "Check it, then download",
+      resultAlt: "New QRIS image with the amount already filled in",
+      stale: "Something changed. Create the QRIS again before downloading.",
+      download: "Download image",
+      copy: "Copy code contents",
+      privacy: "Everything runs on this device. Your QRIS contents and images are not sent anywhere.",
+      disclaimer: "An independent helper tool, not an official Bank Indonesia or ASPI service. Always check the recipient name and amount before paying or sharing this QRIS code.",
+      sourceLink: "See this page's code on GitHub",
+      found: "QRIS read successfully",
+      merchant: "Recipient name",
+      city: "City",
+      baseAmount: "Starting amount",
+      feeAmount: "Extra fee",
+      total: "Total to pay",
+      okScanned: "Done. The QRIS code was read — now enter the amount in step 2.",
+      okMade: "Your new QRIS code is ready. Check the recipient name and total, then download the image.",
+      okCopied: "The QRIS code contents have been copied.",
+      errNoQr: "No QRIS code has been read yet. Scan one, choose an image, or paste its contents in step 1 first.",
+      errNotQris: "This code was read, but its contents are not a valid QRIS code. Check the code, or try a different QRIS code.",
+      errBadCrc: "This QRIS code is damaged or missing some characters, so it is not safe to use. Get the original QRIS code again.",
+      errCurrency: "This QRIS code is not for rupiah payments, so its amount cannot be changed here.",
+      errAmount: "Enter an amount greater than zero first.",
+      errAmountBig: "That amount is too large. The maximum is Rp9,999,999,999,999.",
+      errFeePercent: "The percentage fee must be between 0 and 100. Example: 0.7.",
+      errFeeFixed: "The fixed fee must be zero or more.",
+      errNoCodeInImage: "No QR code could be read in that image. Try a clearer, closer, straighter image.",
+      errImageType: "That file is not an image. Choose a QRIS image, such as a screenshot or photo.",
+      errImageBig: "That image is too large, over 20 MB. Make it smaller first, or use a screenshot.",
+      errImageOpen: "That image cannot be opened on this device. Save it as JPG or PNG, then choose it again.",
+      errCameraDenied: "Camera permission was denied. Allow the camera in your browser settings, or use the Image and Paste options.",
+      errCameraNone: "No camera was found on this device. Use the Image or Paste options instead.",
+      errCameraBusy: "The camera is being used by another app. Close that app first, then try again.",
+      errCameraUnsupported: "The camera cannot be used from this page. Open this page over https, or use the Image and Paste options.",
+      errMake: "The new QRIS code could not be created. Check your entries, then try once more.",
+      errCopy: "The code contents cannot be copied automatically on this device.",
+      reading: "Reading the image…",
+      money: function (n) { return "Rp" + n.toLocaleString("en-US"); }
+    }
+  };
 
-        <button class="btn btn-secondary btn-full" id="downloadBtn" onclick="downloadQR()" style="margin-top: 20px;">
-          DOWNLOAD_PNG
-        </button>
-      </div>
-    </div>
+  function $(id) { return document.getElementById(id); }
+  var els = {
+    qrString: $("qrString"), amount: $("amount"), feeType: $("feeType"),
+    feePercent: $("feePercent"), feeFixed: $("feeFixed"), topText: $("topText"),
+    status: $("status"), foundBox: $("foundBox"), result: $("resultSection"),
+    canvas: $("canvasPreview"), resultData: $("resultData"), stale: $("staleNote"),
+    downloadBtn: $("downloadBtn"), copyBtn: $("copyBtn"), generateBtn: $("generateBtn"),
+    video: $("cameraPreview"), cameraHint: $("cameraHint"), cameraFrame: $("cameraFrame"),
+    startBtn: $("startCamera"), stopBtn: $("stopCamera"), switchBtn: $("switchCamera"),
+    dropZone: $("dropZone"), fileInput: $("qrImage")
+  };
 
-    <footer class="footer">
-      <h3>NETWORK_LINKS</h3>
-      <div class="social-links">
-        <a href="#" class="social-link"><i class="fab fa-github"></i> GITHUB</a>
-        <a href="#" class="social-link"><i class="fab fa-instagram"></i> INSTAGRAM</a>
-        <a href="#" class="social-link"><i class="fab fa-twitter"></i> X_TWITTER</a>
-        <a href="#" class="social-link"><i class="fas fa-globe"></i> WEBSITE</a>
-      </div>
-    </footer>
-  </div>
+  var lang = "id";
+  var statusState = null;      // {key, type} so it can be reworded on language change
+  var foundInfo = null;        // {name, city}
+  var resultInfo = null;       // {name, city, base, fee, total, text}
+  var resultStale = false;
 
-  <script src="https://cdn.jsdelivr.net/npm/jsqr"></script>
-  <script>
-    let mediaStream = null;
-    let isCameraActive = false;
-    let currentFacingMode = 'environment';
-    let canvasImageURL = "";
+  function t(key) { return STRINGS[lang][key] || STRINGS.id[key] || key; }
 
-    // Tab Logic
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.tab + 'Content').classList.remove('hidden');
-        if(tab.dataset.tab !== 'camera') stopCamera();
-      });
+  function setStatus(key, type) {
+    statusState = key ? { key: key, type: type || "info" } : null;
+    renderStatus();
+  }
+  function renderStatus() {
+    if (!statusState) { els.status.className = "status"; els.status.textContent = ""; return; }
+    els.status.className = "status show " + statusState.type;
+    els.status.textContent = t(statusState.key);
+  }
+
+  function renderFound() {
+    if (!foundInfo) { els.foundBox.classList.add("hidden"); els.foundBox.textContent = ""; return; }
+    var parts = [t("found")];
+    if (foundInfo.name) parts.push(t("merchant") + ": " + foundInfo.name);
+    if (foundInfo.city) parts.push(t("city") + ": " + foundInfo.city);
+    els.foundBox.textContent = parts.join(" · ");
+    els.foundBox.classList.remove("hidden");
+  }
+
+  function renderResult() {
+    if (!resultInfo) return;
+    var money = STRINGS[lang].money;
+    var rows = [];
+    if (resultInfo.name) rows.push([t("merchant"), resultInfo.name]);
+    if (resultInfo.city) rows.push([t("city"), resultInfo.city]);
+    rows.push([t("baseAmount"), money(resultInfo.base)]);
+    if (resultInfo.fee > 0) rows.push([t("feeAmount"), money(resultInfo.fee)]);
+    rows.push([t("total"), money(resultInfo.total)]);
+    els.resultData.innerHTML = "";
+    rows.forEach(function (row) {
+      var div = document.createElement("div");
+      var dt = document.createElement("dt"); dt.textContent = row[0];
+      var dd = document.createElement("dd"); dd.textContent = row[1];
+      div.appendChild(dt); div.appendChild(dd);
+      els.resultData.appendChild(div);
     });
+    els.stale.classList.toggle("hidden", !resultStale);
+    els.downloadBtn.disabled = resultStale;
+    els.copyBtn.disabled = resultStale;
+  }
 
-    // Auto-detect Upload & Animation
-    const dropZone = document.getElementById('dropZone');
-    const fileInput = document.getElementById('qrImage');
-
-    dropZone.onclick = () => fileInput.click();
-
-    dropZone.ondragover = (e) => {
-      e.preventDefault();
-      dropZone.classList.add('dragover');
-    };
-
-    dropZone.ondragleave = () => dropZone.classList.remove('dragover');
-
-    dropZone.ondrop = (e) => {
-      e.preventDefault();
-      dropZone.classList.remove('dragover');
-      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-    };
-
-    fileInput.onchange = (e) => {
-      if (e.target.files.length) handleFile(e.target.files[0]);
-    };
-
-    function handleFile(file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const code = jsQR(imageData.data, canvas.width, canvas.height);
-          if (code) {
-            document.getElementById('qrString').value = code.data;
-            document.querySelector('[data-tab="manual"]').click();
-          } else {
-            alert("No QR Code detected in image.");
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    // Camera Logic
-    const startBtn = document.getElementById('startCamera');
-    const stopBtn = document.getElementById('stopCamera');
-    const switchBtn = document.getElementById('switchCamera');
-
-    async function startCamera() {
+  function applyLanguage(next, save) {
+    lang = next === "en" ? "en" : "id";
+    document.documentElement.lang = lang;
+    document.title = t("pageTitle");
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t("pageDesc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    $("langId").setAttribute("aria-pressed", lang === "id" ? "true" : "false");
+    $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    if (!els.video.srcObject) els.cameraHint.textContent = t("cameraHint");
+    else els.cameraHint.textContent = t("cameraOn");
+    renderStatus();
+    renderFound();
+    renderResult();
+    if (save) {
+      try { localStorage.setItem("qris-lang", lang); } catch (e) { /* private mode */ }
       try {
-        const constraints = { video: { facingMode: currentFacingMode } };
-        mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-        document.getElementById('cameraPreview').srcObject = mediaStream;
-        isCameraActive = true;
-        startBtn.classList.add('hidden');
-        stopBtn.classList.remove('hidden');
-        switchBtn.classList.remove('hidden');
-        requestAnimationFrame(tick);
-      } catch (err) { alert("Camera access denied."); }
+        var url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url);
+      } catch (e) { /* file page */ }
     }
+  }
 
-    function stopCamera() {
-      if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
-      isCameraActive = false;
-      startBtn.classList.remove('hidden');
-      stopBtn.classList.add('hidden');
-      switchBtn.classList.add('hidden');
+  $("langId").addEventListener("click", function () { applyLanguage("id", true); });
+  $("langEn").addEventListener("click", function () { applyLanguage("en", true); });
+
+  (function pickLanguage() {
+    var chosen = null;
+    try { chosen = new URLSearchParams(window.location.search).get("lang"); } catch (e) { /* ignore */ }
+    if (!chosen) { try { chosen = localStorage.getItem("qris-lang"); } catch (e) { /* ignore */ } }
+    if (chosen !== "id" && chosen !== "en") chosen = "id";
+    applyLanguage(chosen, false);
+  })();
+
+  /* ---------- QRIS reading and rebuilding ---------- */
+
+  function crc16(str) {
+    var crc = 0xFFFF;
+    for (var i = 0; i < str.length; i++) {
+      crc ^= str.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xFFFF;
+      }
     }
+    return ("0000" + crc.toString(16).toUpperCase()).slice(-4);
+  }
 
-    startBtn.onclick = startCamera;
-    stopBtn.onclick = stopCamera;
-    switchBtn.onclick = () => {
-      currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
-      stopCamera(); startCamera();
-    };
+  // Reads the parts of a QRIS code. Throws an error whose message is a
+  // language key, so the page can explain the problem in plain words.
+  function parseQris(raw) {
+    var s = String(raw || "").trim();
+    if (!s) throw new Error("errNoQr");
+    var fields = [], seen = {}, i = 0;
+    while (i < s.length) {
+      if (i + 4 > s.length) throw new Error("errNotQris");
+      var tag = s.slice(i, i + 2), lenText = s.slice(i + 2, i + 4);
+      if (!/^\d{2}$/.test(tag) || !/^\d{2}$/.test(lenText)) throw new Error("errNotQris");
+      var len = parseInt(lenText, 10);
+      if (i + 4 + len > s.length) throw new Error("errNotQris");
+      if (seen[tag]) throw new Error("errNotQris");
+      seen[tag] = true;
+      fields.push({ tag: tag, value: s.slice(i + 4, i + 4 + len) });
+      i += 4 + len;
+    }
+    function get(tag) {
+      for (var k = 0; k < fields.length; k++) if (fields[k].tag === tag) return fields[k].value;
+      return null;
+    }
+    var last = fields[fields.length - 1];
+    if (!last || last.tag !== "63" || last.value.length !== 4) throw new Error("errNotQris");
+    if (get("00") !== "01") throw new Error("errNotQris");
+    var kind = get("01");
+    if (kind !== "11" && kind !== "12") throw new Error("errNotQris");
+    var hasMerchant = fields.some(function (f) {
+      var n = parseInt(f.tag, 10);
+      return n >= 26 && n <= 51;
+    });
+    if (!hasMerchant) throw new Error("errNotQris");
+    if (crc16(s.slice(0, -4)) !== last.value.toUpperCase()) throw new Error("errBadCrc");
+    var currency = get("53");
+    if (currency !== null && currency !== "360") throw new Error("errCurrency");
+    var country = get("58");
+    if (country !== null && country.toUpperCase() !== "ID") throw new Error("errCurrency");
+    return { text: s, fields: fields, name: get("59") || "", city: get("60") || "" };
+  }
 
-    function tick() {
-      if (!isCameraActive) return;
-      const video = document.getElementById('cameraPreview');
-      if (video.readyState === video.HAVE_ENOUGH_DATA) {
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0);
-        const code = jsQR(ctx.getImageData(0,0,canvas.width,canvas.height).data, canvas.width, canvas.height);
-        if (code) {
-          document.getElementById('qrString').value = code.data;
-          document.querySelector('[data-tab="manual"]').click();
-          stopCamera(); return;
+  // Builds a new QRIS code with the amount filled in. Any amount or fee
+  // already inside the old code is replaced, never added on top of it.
+  function buildQris(parsed, total) {
+    var amountText = String(total);
+    var kept = parsed.fields.filter(function (f) {
+      return ["54", "55", "56", "57", "63"].indexOf(f.tag) === -1;
+    }).map(function (f) {
+      return f.tag === "01" ? { tag: "01", value: "12" } : f;
+    });
+    var amountField = { tag: "54", value: amountText };
+    var insertAt = kept.length;
+    for (var i = 0; i < kept.length; i++) {
+      if (parseInt(kept[i].tag, 10) > 54) { insertAt = i; break; }
+    }
+    kept.splice(insertAt, 0, amountField);
+    var body = kept.map(function (f) {
+      var len = ("00" + f.value.length).slice(-2);
+      return f.tag + len + f.value;
+    }).join("") + "6304";
+    return body + crc16(body);
+  }
+
+  window.QrisTool = { parseQris: parseQris, buildQris: buildQris, crc16: crc16 };
+
+  /* ---------- Tabs ---------- */
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function showTab(name, focus) {
+    tabs.forEach(function (tab) {
+      var active = tab.getAttribute("data-tab") === name;
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.tabIndex = active ? 0 : -1;
+      $("panel-" + tab.getAttribute("data-tab")).classList.toggle("hidden", !active);
+      if (active && focus) tab.focus();
+    });
+    if (name !== "camera") stopCamera();
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { showTab(tab.getAttribute("data-tab"), false); });
+    tab.addEventListener("keydown", function (event) {
+      var next = null;
+      if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+      if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (next) { event.preventDefault(); showTab(next.getAttribute("data-tab"), true); }
+    });
+  });
+
+  /* ---------- Loading the QR helpers only when needed ---------- */
+
+  var loading = {};
+  function loadHelper(src) {
+    if (!loading[src]) {
+      loading[src] = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = function () { delete loading[src]; reject(new Error("load")); };
+        document.head.appendChild(script);
+      });
+    }
+    return loading[src];
+  }
+  function warmReader() { loadHelper("assets/jsqr.min.js").catch(function () {}); }
+  function warmMaker() { loadHelper("assets/qrcode.min.js").catch(function () {}); }
+  [els.startBtn, els.dropZone].forEach(function (el) {
+    el.addEventListener("pointerenter", warmReader);
+    el.addEventListener("focus", warmReader);
+  });
+  els.generateBtn.addEventListener("pointerenter", warmMaker);
+  els.generateBtn.addEventListener("focus", warmMaker);
+
+  var nativeReader = null;
+  try {
+    if ("BarcodeDetector" in window) nativeReader = new window.BarcodeDetector({ formats: ["qr_code"] });
+  } catch (e) { nativeReader = null; }
+
+  // Returns the text inside the QR code on a canvas, or null.
+  async function readCanvas(canvas) {
+    if (nativeReader) {
+      try {
+        var found = await nativeReader.detect(canvas);
+        if (found && found.length && found[0].rawValue) return found[0].rawValue;
+      } catch (e) { /* fall through to the bundled reader */ }
+    }
+    await loadHelper("assets/jsqr.min.js");
+    var ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    var code = window.jsQR(image.data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+    return code ? code.data : null;
+  }
+
+  function acceptQris(text, moveOn) {
+    els.qrString.value = String(text || "").trim();
+    markStale();
+    try {
+      var parsed = parseQris(els.qrString.value);
+      foundInfo = { name: parsed.name, city: parsed.city };
+      renderFound();
+      setStatus("okScanned", "ok");
+      if (moveOn) els.amount.focus();
+      return true;
+    } catch (err) {
+      foundInfo = null;
+      renderFound();
+      setStatus(err.message || "errNotQris", "err");
+      showTab("manual", false);
+      return false;
+    }
+  }
+
+  /* ---------- Camera ---------- */
+
+  var stream = null, cameraSession = 0, facing = "environment", scanning = false;
+  var scanCanvas = document.createElement("canvas");
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus("errCameraUnsupported", "err");
+      return;
+    }
+    var session = ++cameraSession;
+    try {
+      var next = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false
+      });
+      if (session !== cameraSession) { next.getTracks().forEach(function (tr) { tr.stop(); }); return; }
+      stream = next;
+      els.video.srcObject = stream;
+      await els.video.play().catch(function () {});
+      els.cameraHint.textContent = t("cameraOn");
+      els.cameraFrame.classList.remove("hidden");
+      els.startBtn.classList.add("hidden");
+      els.stopBtn.classList.remove("hidden");
+      els.switchBtn.classList.remove("hidden");
+      setStatus(null);
+      scanLoop(session);
+    } catch (err) {
+      if (session !== cameraSession) return;
+      var key = "errCameraUnsupported";
+      if (err && (err.name === "NotAllowedError" || err.name === "SecurityError")) key = "errCameraDenied";
+      else if (err && (err.name === "NotFoundError" || err.name === "OverconstrainedError")) key = "errCameraNone";
+      else if (err && err.name === "NotReadableError") key = "errCameraBusy";
+      setStatus(key, "err");
+    }
+  }
+
+  function stopCamera() {
+    cameraSession++;
+    if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
+    stream = null;
+    els.video.srcObject = null;
+    els.cameraHint.textContent = t("cameraHint");
+    els.cameraFrame.classList.add("hidden");
+    els.startBtn.classList.remove("hidden");
+    els.stopBtn.classList.add("hidden");
+    els.switchBtn.classList.add("hidden");
+  }
+
+  async function scanLoop(session) {
+    if (session !== cameraSession || !stream) return;
+    if (!scanning && els.video.readyState >= 2 && els.video.videoWidth) {
+      scanning = true;
+      try {
+        var scale = Math.min(1, 720 / els.video.videoWidth);
+        scanCanvas.width = Math.round(els.video.videoWidth * scale);
+        scanCanvas.height = Math.round(els.video.videoHeight * scale);
+        scanCanvas.getContext("2d", { willReadFrequently: true })
+          .drawImage(els.video, 0, 0, scanCanvas.width, scanCanvas.height);
+        var text = await readCanvas(scanCanvas);
+        if (text && session === cameraSession) {
+          stopCamera();
+          acceptQris(text, true);
+          return;
+        }
+      } catch (e) { /* keep looking */ }
+      scanning = false;
+    }
+    setTimeout(function () { scanLoop(session); }, 160);
+  }
+
+  els.startBtn.addEventListener("click", startCamera);
+  els.stopBtn.addEventListener("click", stopCamera);
+  els.switchBtn.addEventListener("click", function () {
+    facing = facing === "environment" ? "user" : "environment";
+    stopCamera();
+    startCamera();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && stream) stopCamera();
+  });
+
+  /* ---------- Image upload ---------- */
+
+  els.dropZone.addEventListener("click", function () { els.fileInput.click(); });
+  ["dragenter", "dragover"].forEach(function (name) {
+    els.dropZone.addEventListener(name, function (event) {
+      event.preventDefault(); els.dropZone.classList.add("drag");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    els.dropZone.addEventListener(name, function (event) {
+      event.preventDefault(); els.dropZone.classList.remove("drag");
+    });
+  });
+  els.dropZone.addEventListener("drop", function (event) {
+    var files = event.dataTransfer && event.dataTransfer.files;
+    if (files && files.length) handleFile(files[0]);
+  });
+  els.fileInput.addEventListener("change", function () {
+    if (els.fileInput.files.length) handleFile(els.fileInput.files[0]);
+    els.fileInput.value = "";
+  });
+
+  async function handleFile(file) {
+    if (!file || (file.type && file.type.indexOf("image/") !== 0)) {
+      setStatus("errImageType", "err"); return;
+    }
+    if (file.size > 20 * 1024 * 1024) { setStatus("errImageBig", "err"); return; }
+    setStatus("reading", "info");
+    var bitmap = null, objectUrl = null;
+    try {
+      if (window.createImageBitmap) {
+        try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+        catch (e) { bitmap = await createImageBitmap(file); }
+      } else {
+        objectUrl = URL.createObjectURL(file);
+        bitmap = await new Promise(function (resolve, reject) {
+          var img = new Image();
+          img.onload = function () { resolve(img); };
+          img.onerror = reject;
+          img.src = objectUrl;
+        });
+      }
+      var sourceW = bitmap.width, sourceH = bitmap.height;
+      var sizes = [1600, 800];
+      for (var i = 0; i < sizes.length; i++) {
+        var scale = Math.min(1, sizes[i] / Math.max(sourceW, sourceH));
+        if (i > 0 && scale >= 1) break;
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(sourceW * scale));
+        canvas.height = Math.max(1, Math.round(sourceH * scale));
+        canvas.getContext("2d", { willReadFrequently: true }).drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        var text = await readCanvas(canvas);
+        if (text) { acceptQris(text, true); return; }
+      }
+      setStatus("errNoCodeInImage", "err");
+    } catch (err) {
+      setStatus("errImageOpen", "err");
+    } finally {
+      if (bitmap && bitmap.close) bitmap.close();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  }
+
+  /* ---------- Amount and fee inputs ---------- */
+
+  function digitsOnly(value) { return String(value || "").replace(/[^\d]/g, ""); }
+  function formatThousands(input) {
+    var digits = digitsOnly(input.value).replace(/^0+(?=\d)/, "");
+    input.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+  }
+  [els.amount, els.feeFixed].forEach(function (input) {
+    input.addEventListener("input", function () { formatThousands(input); markStale(); });
+  });
+  els.feePercent.addEventListener("input", markStale);
+  els.topText.addEventListener("input", markStale);
+  els.qrString.addEventListener("input", function () {
+    foundInfo = null; renderFound(); markStale();
+  });
+  els.qrString.addEventListener("change", function () {
+    if (els.qrString.value.trim()) acceptQris(els.qrString.value, false);
+  });
+
+  function updateFeeFields() {
+    var type = els.feeType.value;
+    $("feePercentField").classList.toggle("hidden", type !== "percent" && type !== "both");
+    $("feeFixedField").classList.toggle("hidden", type !== "fixed" && type !== "both");
+    markStale();
+  }
+  els.feeType.addEventListener("change", updateFeeFields);
+  updateFeeFields();
+
+  function markStale() {
+    if (!resultInfo || resultStale) { if (resultInfo) renderResult(); return; }
+    resultStale = true;
+    renderResult();
+  }
+
+  /* ---------- Creating the new QRIS image ---------- */
+
+  function drawResult(text, name, total) {
+    return loadHelper("assets/qrcode.min.js").then(function () {
+      var qr = window.qrcode(0, "M");
+      qr.addData(text, "Byte");
+      qr.make();
+      var count = qr.getModuleCount();
+      var canvas = els.canvas, ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#17202b";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      var label = (name || "").trim();
+      if (label) {
+        var size = 42;
+        ctx.font = "700 " + size + "px system-ui, sans-serif";
+        while (ctx.measureText(label).width > canvas.width - 64 && size > 20) {
+          size -= 2;
+          ctx.font = "700 " + size + "px system-ui, sans-serif";
+        }
+        while (ctx.measureText(label).width > canvas.width - 64 && label.length > 4) {
+          label = label.slice(0, -2).trim() + "…";
+        }
+        ctx.fillText(label, canvas.width / 2, 52);
+      }
+
+      var quiet = 4, area = 620;
+      var cell = Math.floor(area / (count + quiet * 2));
+      var qrSize = cell * (count + quiet * 2);
+      var left = Math.round((canvas.width - qrSize) / 2), top = 96;
+      ctx.fillStyle = "#000000";
+      for (var row = 0; row < count; row++) {
+        for (var col = 0; col < count; col++) {
+          if (qr.isDark(row, col)) {
+            ctx.fillRect(left + (col + quiet) * cell, top + (row + quiet) * cell, cell, cell);
+          }
         }
       }
-      requestAnimationFrame(tick);
-    }
 
-    // CRC16 & Format
-    function crc16(str) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          if (crc & 0x8000) crc = (crc << 1) ^ 0x1021;
-          else crc <<= 1;
-          crc &= 0xFFFF;
-        }
+      ctx.fillStyle = "#17202b";
+      ctx.font = "700 46px system-ui, sans-serif";
+      ctx.fillText(STRINGS[lang].money(total), canvas.width / 2, top + qrSize + 58);
+    });
+  }
+
+  async function generate() {
+    var parsed;
+    try {
+      parsed = parseQris(els.qrString.value);
+    } catch (err) {
+      setStatus(err.message || "errNotQris", "err");
+      if ((err.message || "") === "errNoQr") showTab("camera", false);
+      return;
+    }
+    var amount = Number(digitsOnly(els.amount.value) || 0);
+    if (!amount || amount < 1) { setStatus("errAmount", "err"); els.amount.focus(); return; }
+
+    var fee = 0, type = els.feeType.value;
+    if (type === "percent" || type === "both") {
+      var percent = Number(String(els.feePercent.value || "").trim().replace(",", "."));
+      if (els.feePercent.value.trim() === "" || !isFinite(percent) || percent < 0 || percent > 100) {
+        setStatus("errFeePercent", "err"); els.feePercent.focus(); return;
       }
-      return crc.toString(16).toUpperCase().padStart(4, '0');
+      fee += Math.round(amount * percent / 100);
     }
-
-    document.getElementById('amount').oninput = function() {
-      let v = this.value.replace(/[^\d]/g, '');
-      this.value = v ? parseInt(v).toLocaleString('id-ID') : '';
-    };
-
-    // Fee Visibility Toggle
-    document.getElementById('feeType').onchange = function() {
-      const isNone = this.value === 'none';
-      const isBoth = this.value === 'both';
-      document.getElementById('feeValueContainer').classList.toggle('hidden', isNone);
-      document.getElementById('fixedFeeContainer').classList.toggle('hidden', !isBoth);
-      
-      if(this.value === 'fixed') document.getElementById('feeValueLabel').innerText = "VALUE_IDR";
-      else document.getElementById('feeValueLabel').innerText = "VALUE_PERCENT";
-    };
-
-    // Generate Logic
-    async function generateQRIS() {
-      const rawString = document.getElementById('qrString').value.trim();
-      const amount = parseInt(document.getElementById('amount').value.replace(/\./g, '') || 0);
-      if (!rawString || !amount) return alert("Missing Data.");
-
-      let finalAmount = amount;
-      const feeType = document.getElementById('feeType').value;
-      const feeVal = parseFloat(document.getElementById('feePercent').value || 0);
-      
-      if (feeType === 'percent') finalAmount += Math.round(amount * (feeVal / 100));
-      else if (feeType === 'fixed') finalAmount += feeVal;
-      else if (feeType === 'both') finalAmount += Math.round(amount * (feeVal / 100)) + parseInt(document.getElementById('feeFixed').value || 0);
-
-      let base = rawString.replace(/6304.{4}$/i, "");
-      const amtStr = String(finalAmount);
-      const tag54 = "54" + amtStr.length.toString().padStart(2, '0') + amtStr;
-      const finalStr = base + tag54 + "6304" + crc16(base + tag54 + "6304");
-
-      const canvas = document.getElementById('canvasPreview');
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = "white";
-      ctx.fillRect(0,0,300,340);
-
-      const qrUrl = `https://quickchart.io/qr?text=${encodeURIComponent(finalStr)}&size=250&margin=1&ecLevel=H`;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        ctx.drawImage(img, 25, 40, 250, 250);
-        ctx.fillStyle = "black";
-        ctx.font = "bold 14px JetBrains Mono";
-        ctx.textAlign = "center";
-        
-        const storeName = document.getElementById('topText').value.trim();
-        if(storeName) ctx.fillText(storeName, 150, 25);
-        
-        ctx.font = "bold 18px JetBrains Mono";
-        ctx.fillText("RP " + finalAmount.toLocaleString('id-ID'), 150, 320);
-        
-        document.getElementById('previewSection').classList.remove('hidden');
-        canvasImageURL = canvas.toDataURL();
-        document.getElementById('resultData').innerHTML = `
-          <tr><td>BASE_AMOUNT</td><td>IDR ${amount.toLocaleString('id-ID')}</td></tr>
-          <tr><td>TOTAL_PAYMENT</td><td>IDR ${finalAmount.toLocaleString('id-ID')}</td></tr>
-        `;
-      };
-      img.src = qrUrl;
+    if (type === "fixed" || type === "both") {
+      var fixedText = digitsOnly(els.feeFixed.value);
+      if (els.feeFixed.value.trim() !== "" && fixedText === "") {
+        setStatus("errFeeFixed", "err"); els.feeFixed.focus(); return;
+      }
+      fee += Number(fixedText || 0);
     }
+    var total = amount + fee;
+    if (total > 9999999999999) { setStatus("errAmountBig", "err"); return; }
 
-    function downloadQR() {
-      const link = document.createElement('a');
-      link.download = 'qris-sh-output.png';
-      link.href = canvasImageURL;
+    els.generateBtn.disabled = true;
+    els.generateBtn.textContent = t("generating");
+    try {
+      var text = buildQris(parsed, total);
+      var name = els.topText.value.trim() || parsed.name;
+      await drawResult(text, name, total);
+      resultInfo = { name: parsed.name, city: parsed.city, base: amount, fee: fee, total: total, text: text };
+      resultStale = false;
+      foundInfo = { name: parsed.name, city: parsed.city };
+      renderFound();
+      renderResult();
+      els.result.classList.remove("hidden");
+      setStatus("okMade", "ok");
+      els.result.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setStatus("errMake", "err");
+    } finally {
+      els.generateBtn.disabled = false;
+      els.generateBtn.textContent = t("generate");
+    }
+  }
+  els.generateBtn.addEventListener("click", generate);
+
+  els.downloadBtn.addEventListener("click", function () {
+    if (!resultInfo || resultStale) return;
+    var filename = "qris-" + resultInfo.total + ".png";
+    function save(href) {
+      var link = document.createElement("a");
+      link.download = filename;
+      link.href = href;
+      document.body.appendChild(link);
       link.click();
+      link.remove();
     }
-  </script>
+    if (els.canvas.toBlob) {
+      els.canvas.toBlob(function (blob) {
+        if (!blob) { save(els.canvas.toDataURL("image/png")); return; }
+        var url = URL.createObjectURL(blob);
+        save(url);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }, "image/png");
+    } else {
+      save(els.canvas.toDataURL("image/png"));
+    }
+  });
+
+  els.copyBtn.addEventListener("click", async function () {
+    if (!resultInfo || resultStale) return;
+    try {
+      await navigator.clipboard.writeText(resultInfo.text);
+      setStatus("okCopied", "ok");
+    } catch (err) {
+      setStatus("errCopy", "err");
+    }
+  });
+})();
+</script>
 </body>
 </html>

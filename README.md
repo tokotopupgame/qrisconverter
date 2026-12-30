@@ -1,49 +1,70 @@
-# QRIS.SH // TERMINAL CONVERTER
-> **Version:** 1.0 (Alpha)  
-> **System Design:** Skills Dark Mono  
-> **Description:** A stark, technical, and minimalist QRIS generator for dynamic amounts and fee management.
+# Pengubah QRIS
+
+Halaman web sederhana untuk mengubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pembeli tinggal memindai dan membayar, tanpa mengetik nominal sendiri.
+
+Tersedia dalam Bahasa Indonesia dan Bahasa Inggris. Bahasa bisa diganti lewat tombol **ID / EN** di kanan atas, tanpa memuat ulang halaman.
+
+## Cara memakai
+
+1. **Ambil QRIS-nya** — pindai dengan kamera, pilih gambar QRIS, atau tempel isi kodenya.
+2. **Isi nominalnya** — tulis nominal pembayaran. Biaya tambahan (persen, jumlah tetap, atau keduanya) boleh ditambahkan kalau perlu. Nama yang tampil di gambar juga boleh diganti; kosongkan saja kalau mau memakai nama dari QRIS aslinya.
+3. **Periksa, lalu unduh** — pastikan nama penerima dan totalnya benar, lalu unduh gambarnya atau salin isi kodenya.
+
+## Hal yang perlu diketahui
+
+- Semua proses berjalan di perangkat pengguna. Isi QRIS dan gambar yang dipakai tidak dikirim ke server mana pun.
+- Kalau QRIS aslinya sudah punya nominal, nominal lama itu **diganti**, bukan ditambah.
+- Nama penerima dan kota yang terbaca dari QRIS ditampilkan supaya mudah diperiksa sebelum QRIS baru dibagikan.
+- Ini alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominal sebelum membayar.
+
+## Isi folder ini
+
+- `index.html` — halaman utamanya. Satu berkas, tanpa huruf atau gambar dari luar.
+- `assets/jsqr.min.js` — pembaca kode QR, baru dimuat saat kamera atau gambar dipakai.
+- `assets/qrcode.min.js` — pembuat gambar kode QR, baru dimuat saat QRIS baru dibuat.
+- `assets/LICENSE-jsqr.txt` dan `assets/LICENSE-qrcode.txt` — izin pakai kedua pustaka di atas.
+
+Karena kedua pustaka itu baru dimuat saat dibutuhkan, halaman awalnya sangat ringan.
+
+## Menayangkan halaman ini
+
+Halaman ini statis, jadi bisa ditayangkan di mana saja yang bisa menyajikan berkas biasa, misalnya GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root) atau Cloudflare Pages. Kamera hanya bisa dipakai kalau halamannya dibuka lewat alamat **https** (atau dari komputer sendiri).
 
 ---
 
-## ◈ OVERVIEW
-**QRIS.SH** adalah alat utilitas berbasis web yang dirancang khusus untuk memproses *string* QRIS (Quick Response Code Indonesian Standard) statis menjadi QRIS dinamis dengan penyesuaian nominal dan kalkulasi biaya layanan (*fee*). Antarmuka ini dibangun menggunakan prinsip desain **Skills Dark Mono**, memberikan pengalaman pengguna yang efisien, padat informasi, dan terinspirasi dari terminal perintah (*command-line*).
+# QRIS Converter (English)
 
-## ◈ KEY FEATURES
-- **Multi-Method Input:** 
-    - `SCAN_CAMERA`: Pemindaian langsung menggunakan kamera perangkat dengan filter grayscale teknis.
-    - `UPLOAD_IMG`: Algoritma deteksi otomatis string QRIS dari file gambar dengan fitur *drag-and-drop* animasi.
-    - `MANUAL_INPUT`: Input langsung untuk modifikasi string mentah.
-- **Dynamic Amount Engine:** Mengganti secara otomatis Tag 54 (Nominal) pada struktur data QRIS.
-- **Advanced Fee Logic:** Mendukung kalkulasi biaya tambahan dalam bentuk Persentase (MDR), Nominal Tetap, maupun kombinasi keduanya.
-- **CRC16 Integrity:** Rekalkulasi otomatis checksum CRC16 (Tag 63) untuk memastikan kode QR tetap valid setelah dimodifikasi.
-- **Custom Affordances:** Penambahan nama toko/merchant langsung ke dalam *canvas* gambar hasil generate.
-- **High-Res Export:** Mengunduh hasil konversi dalam format PNG siap cetak.
+A simple web page that turns a regular QRIS code into one with the amount already filled in. The buyer only has to scan and pay, without typing the amount.
 
-## ◈ DESIGN SYSTEM: SKILLS DARK MONO
-Aplikasi ini mengikuti panduan visual yang ketat:
-- **Palette:** Monochrome (#000000, #111111, #EDEDED).
-- **Typography:** JetBrains Mono untuk fungsionalitas data dan Inter untuk penekanan hierarki.
-- **Aesthetics:** Tanpa bayangan (*shadowless*), radius sudut minimal (4px), dan kontras terkontrol untuk mengurangi kelelahan mata dalam penggunaan teknis.
+Available in Indonesian and English. Switch language with the **ID / EN** buttons at the top right, without reloading the page.
 
-## ◈ TECH STACK
-- **Logic:** Vanilla JavaScript (ES6+).
-- **QR Decoding:** [jsQR](https://github.com/cozmo/jsQR) (High-performance QR code reading library).
-- **QR Encoding:** [QuickChart.io](https://quickchart.io/) API untuk rendering QR beresolusi tinggi.
-- **Icons:** FontAwesome 6 (Pro-grade technical icons).
+## How to use it
 
-## ◈ USAGE INSTRUCTIONS
-1. **Pilih Metode Input:** Gunakan tab `SCAN_CAMERA` atau `UPLOAD_IMG` untuk mengambil data string QRIS awal.
-2. **Set Nominal:** Masukkan nominal dasar (Base Amount). Input ini akan otomatis terformat dengan pemisah ribuan Indonesia.
-3. **Konfigurasi Fee:** Pilih jenis biaya layanan jika diperlukan. Kolom nilai akan muncul secara otomatis berdasarkan tipe yang dipilih.
-4. **Custom Header:** Masukkan nama toko pada kolom `Store Name` jika ingin ditampilkan di atas kode QR.
-5. **Execute:** Klik `EXECUTE_GENERATE` untuk memproses string dan merender visual baru.
-6. **Download:** Gunakan `DOWNLOAD_PNG` untuk menyimpan hasil akhir.
+1. **Get the QRIS code** — scan it with the camera, choose a QRIS image, or paste its contents.
+2. **Enter the amount** — type the payment amount. An extra fee (percentage, fixed amount, or both) can be added if needed. The name shown on the image can also be changed; leave it empty to use the name from the original QRIS code.
+3. **Check it, then download** — make sure the recipient name and total are right, then download the image or copy the code contents.
 
-## ◈ DIRECTORY STRUCTURE
-```text
-/
-├── index.html          # Core application & Logic
-├── README.md           # Documentation
-└── assets/             # (External CDN used for libraries)
-```
+## Good to know
 
+- Everything runs on the user's device. QRIS contents and images are never sent to any server.
+- If the original QRIS code already has an amount, that old amount is **replaced**, not added to.
+- The recipient name and city read from the QRIS code are shown, so they are easy to check before sharing the new code.
+- This is an independent helper tool, not an official Bank Indonesia or ASPI service. Always check the recipient name and amount before paying.
+
+## What's in this folder
+
+- `index.html` — the main page. One file, with no outside fonts or images.
+- `assets/jsqr.min.js` — reads QR codes; only loaded when the camera or an image is used.
+- `assets/qrcode.min.js` — draws QR code images; only loaded when a new QRIS code is created.
+- `assets/LICENSE-jsqr.txt` and `assets/LICENSE-qrcode.txt` — licences for the two libraries above.
+
+Because those libraries load only when needed, the first page load stays very light.
+
+## Publishing this page
+
+This is a static page, so it can be published anywhere that serves plain files, such as GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root) or Cloudflare Pages. The camera only works when the page is opened over **https** (or on your own computer).
+
+## Credits
+
+- Reading QR codes: [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0.
+- Drawing QR codes: [QR Code Generator for JavaScript](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT License.
