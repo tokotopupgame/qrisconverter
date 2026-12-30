@@ -40,7 +40,11 @@ h1{
   font-family:var(--font-main);font-size:clamp(40px,11vw,64px);font-weight:700;
   line-height:1.05;letter-spacing:-.04em;text-transform:uppercase;color:var(--primary);
 }
-.lead{color:var(--secondary);font-size:17px;max-width:56ch;margin:20px 0 32px}
+.lead{color:var(--secondary);font-size:17px;max-width:56ch;margin:20px 0 28px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:32px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.nav a{color:var(--secondary);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:.06em;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{color:var(--primary)}
+.nav a[aria-current="page"]{color:var(--primary);text-decoration:underline;text-underline-offset:7px}
 .card{background:var(--neutral);border:1px solid var(--border);border-radius:8px;padding:32px;margin-bottom:64px}
 h2,h3{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary);margin-bottom:12px}
 section+section{margin-top:32px;border-top:1px solid var(--border);padding-top:24px}
@@ -143,6 +147,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
     </div>
     <h1 data-i18n="title">QRIS Converter</h1>
     <p class="lead" data-i18n="lead">Ubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.</p>
+    <nav class="nav" data-i18n-aria="navLabel" aria-label="Halaman lain">
+      <a href="index.html" data-i18n="navHome" aria-current="page">Beranda</a>
+      <a href="tentang.html" data-i18n="navAbout">Tentang</a>
+      <a href="cara-pakai.html" data-i18n="navGuide">Cara pakai</a>
+      <a href="tanya-jawab.html" data-i18n="navFaq">Tanya jawab</a>
+      <a href="privasi.html" data-i18n="navPrivacy">Privasi</a>
+    </nav>
   </header>
 
   <main class="card">
@@ -248,6 +259,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
     <p data-i18n="disclaimer">Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.</p>
     <h2 data-i18n="links">Tautan</h2>
     <div class="social-links">
+      <a class="social-link" href="index.html" data-i18n="navHome">Beranda</a>
+      <a class="social-link" href="tentang.html" data-i18n="navAbout">Tentang</a>
+      <a class="social-link" href="cara-pakai.html" data-i18n="navGuide">Cara pakai</a>
+      <a class="social-link" href="tanya-jawab.html" data-i18n="navFaq">Tanya jawab</a>
+      <a class="social-link" href="privasi.html" data-i18n="navPrivacy">Privasi</a>
       <a class="social-link" href="https://github.com/tokotopupgame/qrisconverter" data-i18n="sourceLink">GitHub</a>
     </div>
   </footer>
@@ -302,6 +318,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
       privacy: "Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.",
       disclaimer: "Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.",
       links: "Tautan",
+      navLabel: "Halaman lain", navHome: "Beranda", navAbout: "Tentang", navGuide: "Cara pakai", navFaq: "Tanya jawab", navPrivacy: "Privasi",
       sourceLink: "GitHub",
       found: "QRIS terbaca",
       merchant: "Nama penerima",
@@ -378,6 +395,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
       privacy: "Everything runs on this device. Your QRIS contents and images are not sent anywhere.",
       disclaimer: "An independent helper tool, not an official Bank Indonesia or ASPI service. Always check the recipient name and amount before paying or sharing this QRIS code.",
       links: "Links",
+      navLabel: "Other pages", navHome: "Home", navAbout: "About", navGuide: "How to use", navFaq: "Questions", navPrivacy: "Privacy",
       sourceLink: "GitHub",
       found: "QRIS read successfully",
       merchant: "Recipient name",

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tentang — QRIS Converter</title>
+<meta name="description" content="Tentang QRIS Converter: alat untuk mengubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi, langsung di perangkat ini.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tentang — QRIS Converter">
+<meta property="og:description" content="Tentang QRIS Converter: alat untuk mengubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi, langsung di perangkat ini.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23ededed'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23ff5a5f'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23ededed'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23ededed'/%3E%3Crect x='24' y='24' width='3' height='3' fill='%23ededed'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist.woff2) format("woff2-variations")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist-mono.woff2) format("woff2-variations")}
+:root{--primary:#ededed;--secondary:#c9c9c9;--faint:#a8a8a8;--neutral:#000;--surface:#111;--border:#3d3d3d;--accent:#5b9cf0;--font-main:"Geist",system-ui,-apple-system,sans-serif;--font-mono:"Geist Mono",ui-monospace,"SF Mono",monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--neutral);color:var(--primary);font-family:var(--font-mono);line-height:1.6;padding:64px 24px}
+::selection{background:var(--accent);color:#000}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.container{max-width:800px;margin:0 auto}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.eyebrow{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary)}
+.lang{display:flex;gap:4px}
+.lang button{font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:.04em;color:var(--secondary);background:transparent;border:1px solid var(--border);border-radius:4px;min-width:48px;min-height:40px;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--primary);color:#000;border-color:var(--primary);font-weight:600}
+h1{font-family:var(--font-main);font-size:clamp(40px,11vw,64px);font-weight:700;line-height:1.05;letter-spacing:-.04em;text-transform:uppercase}
+.lead{color:var(--secondary);font-size:17px;max-width:56ch;margin:20px 0 28px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:32px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.nav a{color:var(--secondary);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:.06em;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{color:var(--primary)}
+.nav a[aria-current="page"]{color:var(--primary);text-decoration:underline;text-underline-offset:7px}
+.card{background:var(--neutral);border:1px solid var(--border);border-radius:8px;padding:32px;margin-bottom:64px}
+section+section{margin-top:32px;border-top:1px solid var(--border);padding-top:24px}
+h2{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary);margin-bottom:12px}
+h3{font-family:var(--font-main);font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+p,li{color:#d8d8d8;font-size:16px}
+p+p{margin-top:12px}
+ul,ol{padding-left:22px}
+li{margin-bottom:8px}
+a{color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 18px;margin-top:28px;font-family:var(--font-mono);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;background:var(--primary);color:#000;text-decoration:none}
+.btn:hover{background:#fff}
+.footer{border-top:1px solid var(--border);padding-top:64px;margin-top:64px}
+.social-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.social-link{color:var(--secondary);text-decoration:none;font-size:14px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;min-height:40px}
+.social-link:hover{color:var(--primary)}
+@media (max-width:600px){body{padding:32px 16px 40px}.card{padding:20px 16px;margin-bottom:40px}.footer{padding-top:40px;margin-top:40px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="top-row">
+      <p class="eyebrow" data-i18n="eyebrow">QRIS statis ke dinamis</p>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1 data-i18n="title">Tentang</h1>
+    <p class="lead" data-i18n="lead">Alat kecil untuk mengubah QRIS statis menjadi QRIS dinamis, supaya pembeli tinggal memindai dan membayar.</p>
+    <nav class="nav" data-i18n-aria="navLabel" aria-label="Halaman lain">
+      <a href="index.html" data-i18n="navHome">Beranda</a>
+      <a href="tentang.html" data-i18n="navAbout" aria-current="page">Tentang</a>
+      <a href="cara-pakai.html" data-i18n="navGuide">Cara pakai</a>
+      <a href="tanya-jawab.html" data-i18n="navFaq">Tanya jawab</a>
+      <a href="privasi.html" data-i18n="navPrivacy">Privasi</a>
+    </nav>
+  </header>
+
+  <main class="card">
+    <section>
+      <h2 data-i18n="s0h">Apa ini</h2>
+      <p data-i18n="s1">QRIS statis adalah kode QRIS yang nominalnya diketik sendiri oleh pembeli. QRIS dinamis nominalnya sudah terisi dari awal, jadi pembeli tinggal memeriksa nama penerima lalu membayar.</p>
+      <p data-i18n="s2">Halaman ini mengubah yang pertama menjadi yang kedua. Ambil QRIS-nya dengan kamera, gambar, atau tempel isinya, isi nominalnya, lalu unduh gambar QRIS barunya.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s3h">Untuk siapa</h2>
+      <p data-i18n="s4">Untuk penjual, warung, toko daring, atau siapa pun yang sering mengirim QRIS dengan nominal tertentu dan ingin mengurangi salah ketik nominal.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s5h">Data kamu tetap di perangkat ini</h2>
+      <p data-i18n="s6">Semua proses berjalan di peramban perangkat ini. Isi QRIS, gambar, dan hasil buatannya tidak dikirim ke server mana pun. Rinciannya ada di halaman Privasi.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s7h">Bukan layanan resmi</h2>
+      <p data-i18n="s8">Ini alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI, dan tidak terhubung dengan penyedia QRIS mana pun. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS hasil buatannya.</p>
+    </section>
+    <a class="btn" href="index.html" data-i18n="backHome">Kembali ke QRIS Converter</a>
+  </main>
+
+  <footer class="footer">
+    <h2 data-i18n="links">Tautan</h2>
+    <div class="social-links">
+      <a class="social-link" href="index.html" data-i18n="navHome">Beranda</a>
+      <a class="social-link" href="tentang.html" data-i18n="navAbout">Tentang</a>
+      <a class="social-link" href="cara-pakai.html" data-i18n="navGuide">Cara pakai</a>
+      <a class="social-link" href="tanya-jawab.html" data-i18n="navFaq">Tanya jawab</a>
+      <a class="social-link" href="privasi.html" data-i18n="navPrivacy">Privasi</a>
+      <a class="social-link" href="https://github.com/tokotopupgame/qrisconverter">GitHub</a>
+    </div>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STRINGS = {"id": {"eyebrow": "QRIS statis ke dinamis", "navLabel": "Halaman lain", "navHome": "Beranda", "navAbout": "Tentang", "navGuide": "Cara pakai", "navFaq": "Tanya jawab", "navPrivacy": "Privasi", "links": "Tautan", "backHome": "Kembali ke QRIS Converter", "pageTitle": "Tentang — QRIS Converter", "pageDesc": "Tentang QRIS Converter: alat untuk mengubah QRIS statis menjadi QRIS dinamis dengan nominal yang sudah terisi, langsung di perangkat ini.", "title": "Tentang", "lead": "Alat kecil untuk mengubah QRIS statis menjadi QRIS dinamis, supaya pembeli tinggal memindai dan membayar.", "s0h": "Apa ini", "s1": "QRIS statis adalah kode QRIS yang nominalnya diketik sendiri oleh pembeli. QRIS dinamis nominalnya sudah terisi dari awal, jadi pembeli tinggal memeriksa nama penerima lalu membayar.", "s2": "Halaman ini mengubah yang pertama menjadi yang kedua. Ambil QRIS-nya dengan kamera, gambar, atau tempel isinya, isi nominalnya, lalu unduh gambar QRIS barunya.", "s3h": "Untuk siapa", "s4": "Untuk penjual, warung, toko daring, atau siapa pun yang sering mengirim QRIS dengan nominal tertentu dan ingin mengurangi salah ketik nominal.", "s5h": "Data kamu tetap di perangkat ini", "s6": "Semua proses berjalan di peramban perangkat ini. Isi QRIS, gambar, dan hasil buatannya tidak dikirim ke server mana pun. Rinciannya ada di halaman Privasi.", "s7h": "Bukan layanan resmi", "s8": "Ini alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI, dan tidak terhubung dengan penyedia QRIS mana pun. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS hasil buatannya."}, "en": {"eyebrow": "Static to dynamic QRIS", "navLabel": "Other pages", "navHome": "Home", "navAbout": "About", "navGuide": "How to use", "navFaq": "Questions", "navPrivacy": "Privacy", "links": "Links", "backHome": "Back to the QRIS Converter", "pageTitle": "About — QRIS Converter", "pageDesc": "About the QRIS Converter: a tool that turns a static QRIS code into a dynamic one with the amount already filled in, right on this device.", "title": "About", "lead": "A small tool that turns a static QRIS code into a dynamic one, so the buyer only has to scan and pay.", "s0h": "What this is", "s1": "A static QRIS code leaves the amount for the buyer to type. A dynamic QRIS code has the amount filled in from the start, so the buyer only checks the recipient name and pays.", "s2": "This page turns the first into the second. Get the QRIS code with the camera, an image, or by pasting its contents, enter the amount, then download the new QRIS image.", "s3h": "Who it is for", "s4": "For sellers, small shops, online stores, or anyone who often sends a QRIS code for a set amount and wants fewer mistyped amounts.", "s5h": "Your data stays on this device", "s6": "Everything runs in this device's browser. The QRIS contents, images, and the result are never sent to any server. The Privacy page has the details.", "s7h": "Not an official service", "s8": "This is an independent helper tool, not an official Bank Indonesia or ASPI service, and it is not connected to any QRIS provider. Always check the recipient name and amount before paying or sharing the QRIS code it makes."}};
+  var lang = "id";
+  function t(key) { return STRINGS[lang][key] || STRINGS.id[key] || key; }
+  function apply(next, save) {
+    lang = next === "en" ? "en" : "id";
+    document.documentElement.lang = lang;
+    document.title = t("pageTitle");
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t("pageDesc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.getElementById("langId").setAttribute("aria-pressed", lang === "id" ? "true" : "false");
+    document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    if (save) {
+      try { localStorage.setItem("qris-lang", lang); } catch (e) {}
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url);
+      } catch (e) {}
+    }
+  }
+  document.getElementById("langId").addEventListener("click", function () { apply("id", true); });
+  document.getElementById("langEn").addEventListener("click", function () { apply("en", true); });
+  var chosen = null;
+  try { chosen = new URLSearchParams(window.location.search).get("lang"); } catch (e) {}
+  if (!chosen) { try { chosen = localStorage.getItem("qris-lang"); } catch (e) {} }
+  apply(chosen === "en" ? "en" : "id", false);
+})();
+</script>
+</body>
+</html>
