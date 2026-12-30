@@ -20,7 +20,7 @@ Tersedia dalam Bahasa Indonesia dan Bahasa Inggris. Bahasa bisa diganti lewat to
 ## Isi folder ini
 
 - `index.html` — halaman utamanya (QRIS Converter).
-- `tentang.html`, `cara-pakai.html`, `tanya-jawab.html`, `privasi.html` — halaman Tentang, Cara pakai, Tanya jawab, dan Privasi. Semuanya dua bahasa, sama seperti halaman utama.
+- `tentang.html`, `cara-pakai.html`, `cara-kerja.html`, `tanya-jawab.html`, `privasi.html` — halaman Tentang, Cara pakai, Cara kerja (logika QR/QRIS-nya: standar Bank Indonesia berbasis EMVCo, isi penanda-penandanya, dan apa yang diubah alat ini), Tanya jawab, dan Privasi. Semuanya dua bahasa, sama seperti halaman utama.
 - `assets/fonts/` — huruf Geist dan Geist Mono, disimpan di sini supaya halaman tidak mengambil apa pun dari luar.
 - `assets/jsqr.min.js` — pembaca kode QR, baru dimuat saat kamera atau gambar dipakai.
 - `assets/qrcode.min.js` — pembuat gambar kode QR, baru dimuat saat QRIS baru dibuat.
@@ -56,7 +56,7 @@ Available in Indonesian and English. Switch language with the **ID / EN** button
 ## What's in this folder
 
 - `index.html` — the main page (the QRIS Converter).
-- `tentang.html`, `cara-pakai.html`, `tanya-jawab.html`, `privasi.html` — the About, How to use, Questions, and Privacy pages. All of them are bilingual, like the main page.
+- `tentang.html`, `cara-pakai.html`, `cara-kerja.html`, `tanya-jawab.html`, `privasi.html` — the About, How to use, How it works (the QR/QRIS logic: the Bank Indonesia standard based on EMVCo, what its markers contain, and what this tool changes), Questions, and Privacy pages. All of them are bilingual, like the main page.
 - `assets/fonts/` — the Geist and Geist Mono typefaces, kept here so the page loads nothing from outside.
 - `assets/jsqr.min.js` — reads QR codes; only loaded when the camera or an image is used.
 - `assets/qrcode.min.js` — draws QR code images; only loaded when a new QRIS code is created.

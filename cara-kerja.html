@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cara Kerja — QRIS Converter</title>
+<meta name="description" content="Cara kerja QRIS Converter: QRIS adalah kode QR pembayaran berstandar Bank Indonesia berbasis standar EMVCo, dan alat ini mengubah bagian nominalnya lalu menghitung ulang kode pemeriksanya.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cara Kerja — QRIS Converter">
+<meta property="og:description" content="Cara kerja QRIS Converter: QRIS adalah kode QR pembayaran berstandar Bank Indonesia berbasis standar EMVCo, dan alat ini mengubah bagian nominalnya lalu menghitung ulang kode pemeriksanya.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23ededed'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23ff5a5f'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23ededed'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23ededed'/%3E%3Crect x='24' y='24' width='3' height='3' fill='%23ededed'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist.woff2) format("woff2-variations")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist-mono.woff2) format("woff2-variations")}
+:root{--primary:#ededed;--secondary:#c9c9c9;--faint:#a8a8a8;--neutral:#000;--surface:#111;--border:#3d3d3d;--accent:#5b9cf0;--font-main:"Geist",system-ui,-apple-system,sans-serif;--font-mono:"Geist Mono",ui-monospace,"SF Mono",monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--neutral);color:var(--primary);font-family:var(--font-mono);line-height:1.6;padding:64px 24px}
+::selection{background:var(--accent);color:#000}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.container{max-width:800px;margin:0 auto}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.eyebrow{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary)}
+.lang{display:flex;gap:4px}
+.lang button{font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:.04em;color:var(--secondary);background:transparent;border:1px solid var(--border);border-radius:4px;min-width:48px;min-height:40px;padding:6px 12px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--primary);color:#000;border-color:var(--primary);font-weight:600}
+h1{font-family:var(--font-main);font-size:clamp(40px,11vw,64px);font-weight:700;line-height:1.05;letter-spacing:-.04em;text-transform:uppercase}
+.lead{color:var(--secondary);font-size:17px;max-width:56ch;margin:20px 0 32px}
+.card{background:var(--neutral);border:1px solid var(--border);border-radius:8px;padding:32px;margin-bottom:64px}
+section+section{margin-top:32px;border-top:1px solid var(--border);padding-top:24px}
+h2{font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary);margin-bottom:12px}
+h3{font-family:var(--font-main);font-size:20px;font-weight:650;letter-spacing:-.01em;margin-bottom:8px}
+p,li{color:#d8d8d8;font-size:16px}
+p+p{margin-top:12px}
+ul,ol{padding-left:22px}
+li{margin-bottom:8px}
+a{color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:16px 0}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--secondary);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+td:first-child{white-space:nowrap;color:var(--primary)}
+code{font-family:var(--font-mono);background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}
+.example{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:14px 16px;font-size:14px;overflow-wrap:anywhere;color:#d8d8d8;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 18px;margin-top:28px;font-family:var(--font-mono);font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-radius:4px;background:var(--primary);color:#000;text-decoration:none}
+.btn:hover{background:#fff}
+.footer{border-top:1px solid var(--border);padding-top:64px;margin-top:64px}
+.social-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.social-link{color:var(--secondary);text-decoration:none;font-size:14px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;min-height:40px}
+.social-link:hover{color:var(--primary)}
+@media (max-width:600px){body{padding:32px 16px 40px}.card{padding:20px 16px;margin-bottom:40px}.footer{padding-top:40px;margin-top:40px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="top-row">
+      <p class="eyebrow" data-i18n="eyebrow">QRIS statis ke dinamis</p>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <h1 data-i18n="title">Cara kerja</h1>
+    <p class="lead" data-i18n="lead">QRIS bukan gambar acak. Di balik kotak hitam-putihnya ada tulisan terstruktur yang bisa dibaca, diperiksa, dan diubah bagian nominalnya.</p>
+  </header>
+
+  <main class="card">
+    <section>
+      <h2 data-i18n="s0h">QRIS itu standar</h2>
+      <p data-i18n="s1">QRIS adalah singkatan dari Quick Response Code Indonesian Standard: standar kode QR pembayaran nasional Indonesia yang ditetapkan Bank Indonesia bersama Asosiasi Sistem Pembayaran Indonesia (ASPI), diluncurkan 17 Agustus 2019 dan wajib dipakai penyedia jasa pembayaran sejak 1 Januari 2020.</p>
+      <p data-i18n="s2">Karena satu standar, satu kode QRIS penjual bisa dibayar dari aplikasi bank atau dompet digital mana pun yang ikut QRIS, tidak peduli penyedia mana yang menerbitkan kode itu. Format isinya mengikuti standar kode QR pembayaran EMVCo untuk kode yang ditampilkan penjual, lalu disesuaikan untuk Indonesia.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s3h">Isi sebuah kode QRIS</h2>
+      <p data-i18n="s4">Kalau kode QRIS dibaca, hasilnya satu baris tulisan panjang. Tulisan itu tersusun dari potongan-potongan kecil dengan pola yang sama: dua angka penanda, dua angka panjang isi, lalu isinya. Pola ini sering disebut tag, panjang, nilai.</p>
+      <p class="example" data-i18n="s5">Contoh potongannya: 00 02 01 · 01 02 11 · 53 03 360 · 54 05 25000 · 58 02 ID · 63 04 A1B2</p>
+      <p data-i18n="s6">Artinya: penanda 53 panjangnya 3 dan isinya 360, yaitu kode mata uang rupiah. Penanda 54 panjangnya 5 dan isinya 25000, yaitu nominal Rp25.000. Bagian yang paling sering ditemui:</p>
+      <table>
+        <thead><tr><th scope="col" data-i18n="s7">Penanda</th><th scope="col" data-i18n="s8">Isinya</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="s9">00</td><td data-i18n="s10">Penanda format. Isinya selalu 01.</td></tr>
+          <tr><td data-i18n="s11">01</td><td data-i18n="s12">Jenis kode: 11 untuk QRIS statis, 12 untuk QRIS dinamis.</td></tr>
+          <tr><td data-i18n="s13">26–51</td><td data-i18n="s14">Akun penjual di penyedianya, termasuk nomor induk penjual (NMID). Bagian inilah yang menentukan uang masuk ke siapa.</td></tr>
+          <tr><td data-i18n="s15">52</td><td data-i18n="s16">Kategori usaha penjual.</td></tr>
+          <tr><td data-i18n="s17">53</td><td data-i18n="s18">Mata uang. Untuk rupiah isinya 360.</td></tr>
+          <tr><td data-i18n="s19">54</td><td data-i18n="s20">Nominal pembayaran. QRIS statis biasanya tidak punya bagian ini; QRIS dinamis punya.</td></tr>
+          <tr><td data-i18n="s21">55–57</td><td data-i18n="s22">Biaya tambahan atau tip, kalau ada: penanda jenisnya, jumlah tetapnya, atau persennya.</td></tr>
+          <tr><td data-i18n="s23">58</td><td data-i18n="s24">Negara. Untuk Indonesia isinya ID.</td></tr>
+          <tr><td data-i18n="s25">59</td><td data-i18n="s26">Nama penjual yang tampil di aplikasi pembeli.</td></tr>
+          <tr><td data-i18n="s27">60</td><td data-i18n="s28">Kota penjual.</td></tr>
+          <tr><td data-i18n="s29">62</td><td data-i18n="s30">Keterangan tambahan, misalnya nomor tagihan.</td></tr>
+          <tr><td data-i18n="s31">63</td><td data-i18n="s32">Kode pemeriksa di paling akhir, untuk memastikan isinya tidak rusak.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2 data-i18n="s33h">Statis dan dinamis, bedanya di mana</h2>
+      <p data-i18n="s34">Bedanya cuma dua hal. Pertama, penanda 01: isinya 11 pada QRIS statis dan 12 pada QRIS dinamis. Kedua, penanda 54: QRIS statis biasanya tidak memilikinya sehingga pembeli mengetik nominal sendiri, sedangkan QRIS dinamis memilikinya sehingga nominal sudah terisi.</p>
+      <p data-i18n="s35">Sisanya sama: akun penjual, nama, kota, dan mata uangnya tidak berubah. Karena itu QRIS statis bisa diubah menjadi dinamis hanya dengan mengubah dua bagian itu, tanpa membuat akun atau kode baru dari penyedia.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s36h">Yang dilakukan alat ini</h2>
+      <ol>
+        <li data-i18n="s37">Membaca kode QR-nya menjadi tulisan, dari kamera, gambar, atau tempelan kamu.</li>
+        <li data-i18n="s38">Memeriksa tulisannya: susunannya harus benar, mata uangnya rupiah, negaranya Indonesia, dan kode pemeriksanya harus cocok. Kalau tidak, kode itu ditolak.</li>
+        <li data-i18n="s39">Mengubah penanda 01 menjadi 12, tanda QRIS dinamis.</li>
+        <li data-i18n="s40">Membuang nominal dan biaya lama (penanda 54 sampai 57) kalau ada, supaya tidak menumpuk.</li>
+        <li data-i18n="s41">Menyisipkan penanda 54 baru berisi total yang kamu isi, termasuk biaya tambahan kalau kamu memilihnya, di urutan yang benar.</li>
+        <li data-i18n="s42">Menghitung ulang kode pemeriksa penanda 63 dari seluruh isi barunya.</li>
+        <li data-i18n="s43">Menggambar ulang kode QR dari tulisan baru itu, lengkap dengan tepi putih di sekelilingnya supaya mudah dipindai.</li>
+      </ol>
+      <p data-i18n="s44">Semua langkah itu berjalan di peramban perangkat ini. Tidak ada yang dikirim ke server, dan alat ini tidak terhubung ke Bank Indonesia, ASPI, bank, atau penyedia QRIS mana pun.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s45h">Kode pemeriksa bukan bukti asli</h2>
+      <p data-i18n="s46">Kode pemeriksa di penanda 63 dihitung dengan cara CRC-16 dari seluruh isi kode. Gunanya menangkap kerusakan, misalnya ada huruf yang hilang atau berubah saat disalin. Ia bukan tanda tangan digital: siapa pun yang tahu caranya bisa menghitung ulang kode pemeriksa yang cocok.</p>
+      <p data-i18n="s47">Karena itu, yang menentukan aman atau tidaknya tetap nama penerima yang tampil di aplikasi pembeli. Periksa nama itu dan nominalnya sebelum membayar, dan jangan menempel QRIS hasil buatan alat ini di atas QRIS orang lain.</p>
+    </section>
+    <section>
+      <h2 data-i18n="s48h">Yang tidak dilakukan alat ini</h2>
+      <ul>
+        <li data-i18n="s49">Tidak membuat akun QRIS baru dan tidak mengubah tujuan pembayaran; uang tetap masuk ke akun penjual di kode aslinya.</li>
+        <li data-i18n="s50">Tidak memproses pembayaran dan tidak tahu apakah sebuah pembayaran sudah masuk.</li>
+        <li data-i18n="s51">Tidak mengubah nama penjual di dalam kode; nama di gambar hasil unduhan hanya tulisan di gambarnya.</li>
+        <li data-i18n="s52">Tidak menjamin nominal atau biaya tambahan yang kamu isi sesuai aturan penyedia QRIS kamu. Itu tetap tanggung jawab kamu.</li>
+      </ul>
+    </section>
+    <a class="btn" href="index.html" data-i18n="backHome">Kembali ke QRIS Converter</a>
+  </main>
+
+  <footer class="footer">
+    <h2 data-i18n="links">Tautan</h2>
+    <div class="social-links">
+      <a class="social-link" href="index.html" data-i18n="navHome">Beranda</a>
+      <a class="social-link" href="tentang.html" data-i18n="navAbout">Tentang</a>
+      <a class="social-link" href="cara-pakai.html" data-i18n="navGuide">Cara pakai</a>
+      <a class="social-link" href="cara-kerja.html" data-i18n="navHow">Cara kerja</a>
+      <a class="social-link" href="tanya-jawab.html" data-i18n="navFaq">Tanya jawab</a>
+      <a class="social-link" href="privasi.html" data-i18n="navPrivacy">Privasi</a>
+      <a class="social-link" href="https://github.com/tokotopupgame/qrisconverter">GitHub</a>
+    </div>
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STRINGS = {"id": {"eyebrow": "QRIS statis ke dinamis", "navLabel": "Halaman lain", "navHome": "Beranda", "navAbout": "Tentang", "navGuide": "Cara pakai", "navFaq": "Tanya jawab", "navPrivacy": "Privasi", "navHow": "Cara kerja", "links": "Tautan", "backHome": "Kembali ke QRIS Converter", "pageTitle": "Cara Kerja — QRIS Converter", "pageDesc": "Cara kerja QRIS Converter: QRIS adalah kode QR pembayaran berstandar Bank Indonesia berbasis standar EMVCo, dan alat ini mengubah bagian nominalnya lalu menghitung ulang kode pemeriksanya.", "title": "Cara kerja", "lead": "QRIS bukan gambar acak. Di balik kotak hitam-putihnya ada tulisan terstruktur yang bisa dibaca, diperiksa, dan diubah bagian nominalnya.", "s0h": "QRIS itu standar", "s1": "QRIS adalah singkatan dari Quick Response Code Indonesian Standard: standar kode QR pembayaran nasional Indonesia yang ditetapkan Bank Indonesia bersama Asosiasi Sistem Pembayaran Indonesia (ASPI), diluncurkan 17 Agustus 2019 dan wajib dipakai penyedia jasa pembayaran sejak 1 Januari 2020.", "s2": "Karena satu standar, satu kode QRIS penjual bisa dibayar dari aplikasi bank atau dompet digital mana pun yang ikut QRIS, tidak peduli penyedia mana yang menerbitkan kode itu. Format isinya mengikuti standar kode QR pembayaran EMVCo untuk kode yang ditampilkan penjual, lalu disesuaikan untuk Indonesia.", "s3h": "Isi sebuah kode QRIS", "s4": "Kalau kode QRIS dibaca, hasilnya satu baris tulisan panjang. Tulisan itu tersusun dari potongan-potongan kecil dengan pola yang sama: dua angka penanda, dua angka panjang isi, lalu isinya. Pola ini sering disebut tag, panjang, nilai.", "s5": "Contoh potongannya: 00 02 01 · 01 02 11 · 53 03 360 · 54 05 25000 · 58 02 ID · 63 04 A1B2", "s6": "Artinya: penanda 53 panjangnya 3 dan isinya 360, yaitu kode mata uang rupiah. Penanda 54 panjangnya 5 dan isinya 25000, yaitu nominal Rp25.000. Bagian yang paling sering ditemui:", "s7": "Penanda", "s8": "Isinya", "s9": "00", "s10": "Penanda format. Isinya selalu 01.", "s11": "01", "s12": "Jenis kode: 11 untuk QRIS statis, 12 untuk QRIS dinamis.", "s13": "26–51", "s14": "Akun penjual di penyedianya, termasuk nomor induk penjual (NMID). Bagian inilah yang menentukan uang masuk ke siapa.", "s15": "52", "s16": "Kategori usaha penjual.", "s17": "53", "s18": "Mata uang. Untuk rupiah isinya 360.", "s19": "54", "s20": "Nominal pembayaran. QRIS statis biasanya tidak punya bagian ini; QRIS dinamis punya.", "s21": "55–57", "s22": "Biaya tambahan atau tip, kalau ada: penanda jenisnya, jumlah tetapnya, atau persennya.", "s23": "58", "s24": "Negara. Untuk Indonesia isinya ID.", "s25": "59", "s26": "Nama penjual yang tampil di aplikasi pembeli.", "s27": "60", "s28": "Kota penjual.", "s29": "62", "s30": "Keterangan tambahan, misalnya nomor tagihan.", "s31": "63", "s32": "Kode pemeriksa di paling akhir, untuk memastikan isinya tidak rusak.", "s33h": "Statis dan dinamis, bedanya di mana", "s34": "Bedanya cuma dua hal. Pertama, penanda 01: isinya 11 pada QRIS statis dan 12 pada QRIS dinamis. Kedua, penanda 54: QRIS statis biasanya tidak memilikinya sehingga pembeli mengetik nominal sendiri, sedangkan QRIS dinamis memilikinya sehingga nominal sudah terisi.", "s35": "Sisanya sama: akun penjual, nama, kota, dan mata uangnya tidak berubah. Karena itu QRIS statis bisa diubah menjadi dinamis hanya dengan mengubah dua bagian itu, tanpa membuat akun atau kode baru dari penyedia.", "s36h": "Yang dilakukan alat ini", "s37": "Membaca kode QR-nya menjadi tulisan, dari kamera, gambar, atau tempelan kamu.", "s38": "Memeriksa tulisannya: susunannya harus benar, mata uangnya rupiah, negaranya Indonesia, dan kode pemeriksanya harus cocok. Kalau tidak, kode itu ditolak.", "s39": "Mengubah penanda 01 menjadi 12, tanda QRIS dinamis.", "s40": "Membuang nominal dan biaya lama (penanda 54 sampai 57) kalau ada, supaya tidak menumpuk.", "s41": "Menyisipkan penanda 54 baru berisi total yang kamu isi, termasuk biaya tambahan kalau kamu memilihnya, di urutan yang benar.", "s42": "Menghitung ulang kode pemeriksa penanda 63 dari seluruh isi barunya.", "s43": "Menggambar ulang kode QR dari tulisan baru itu, lengkap dengan tepi putih di sekelilingnya supaya mudah dipindai.", "s44": "Semua langkah itu berjalan di peramban perangkat ini. Tidak ada yang dikirim ke server, dan alat ini tidak terhubung ke Bank Indonesia, ASPI, bank, atau penyedia QRIS mana pun.", "s45h": "Kode pemeriksa bukan bukti asli", "s46": "Kode pemeriksa di penanda 63 dihitung dengan cara CRC-16 dari seluruh isi kode. Gunanya menangkap kerusakan, misalnya ada huruf yang hilang atau berubah saat disalin. Ia bukan tanda tangan digital: siapa pun yang tahu caranya bisa menghitung ulang kode pemeriksa yang cocok.", "s47": "Karena itu, yang menentukan aman atau tidaknya tetap nama penerima yang tampil di aplikasi pembeli. Periksa nama itu dan nominalnya sebelum membayar, dan jangan menempel QRIS hasil buatan alat ini di atas QRIS orang lain.", "s48h": "Yang tidak dilakukan alat ini", "s49": "Tidak membuat akun QRIS baru dan tidak mengubah tujuan pembayaran; uang tetap masuk ke akun penjual di kode aslinya.", "s50": "Tidak memproses pembayaran dan tidak tahu apakah sebuah pembayaran sudah masuk.", "s51": "Tidak mengubah nama penjual di dalam kode; nama di gambar hasil unduhan hanya tulisan di gambarnya.", "s52": "Tidak menjamin nominal atau biaya tambahan yang kamu isi sesuai aturan penyedia QRIS kamu. Itu tetap tanggung jawab kamu."}, "en": {"eyebrow": "Static to dynamic QRIS", "navLabel": "Other pages", "navHome": "Home", "navAbout": "About", "navGuide": "How to use", "navFaq": "Questions", "navPrivacy": "Privacy", "navHow": "How it works", "links": "Links", "backHome": "Back to the QRIS Converter", "pageTitle": "How It Works — QRIS Converter", "pageDesc": "How the QRIS Converter works: QRIS is a payment QR code standardized by Bank Indonesia on the EMVCo standard, and this tool changes its amount part and recalculates its check code.", "title": "How it works", "lead": "A QRIS code is not a random picture. Behind the black-and-white squares is structured text that can be read, checked, and have its amount part changed.", "s0h": "QRIS is a standard", "s1": "QRIS stands for Quick Response Code Indonesian Standard: Indonesia's national payment QR code standard, set by Bank Indonesia together with the Indonesian Payment System Association (ASPI), launched on 17 August 2019 and required for payment service providers since 1 January 2020.", "s2": "Because it is one standard, a seller's single QRIS code can be paid from any bank or e-wallet app that takes part in QRIS, no matter which provider issued the code. Its contents follow the EMVCo payment QR code standard for codes shown by the seller, adapted for Indonesia.", "s3h": "Inside a QRIS code", "s4": "When a QRIS code is read, the result is one long line of text. That text is built from small pieces that all follow the same pattern: a two-digit marker, a two-digit length, then the contents. This pattern is often called tag, length, value.", "s5": "Example pieces: 00 02 01 · 01 02 11 · 53 03 360 · 54 05 25000 · 58 02 ID · 63 04 A1B2", "s6": "That reads as: marker 53 has length 3 and contents 360, the currency code for rupiah. Marker 54 has length 5 and contents 25000, an amount of Rp25,000. The parts you will meet most often:", "s7": "Marker", "s8": "Contents", "s9": "00", "s10": "Format marker. Its contents are always 01.", "s11": "01", "s12": "Code kind: 11 for a static QRIS code, 12 for a dynamic one.", "s13": "26–51", "s14": "The seller's account at their provider, including the national merchant ID (NMID). This part decides who the money goes to.", "s15": "52", "s16": "The seller's business category.", "s17": "53", "s18": "Currency. For rupiah the contents are 360.", "s19": "54", "s20": "Payment amount. A static QRIS code usually has no such part; a dynamic one does.", "s21": "55–57", "s22": "Extra fee or tip, if any: its kind marker, its fixed amount, or its percentage.", "s23": "58", "s24": "Country. For Indonesia the contents are ID.", "s25": "59", "s26": "The seller name shown in the buyer's app.", "s27": "60", "s28": "The seller's city.", "s29": "62", "s30": "Extra details, such as a bill number.", "s31": "63", "s32": "The check code at the very end, to make sure the contents are not damaged.", "s33h": "Static and dynamic, where they differ", "s34": "They differ in only two things. First, marker 01: its contents are 11 on a static QRIS code and 12 on a dynamic one. Second, marker 54: a static QRIS code usually has none, so the buyer types the amount, while a dynamic one has it, so the amount is already filled in.", "s35": "Everything else is the same: the seller account, name, city, and currency do not change. That is why a static QRIS code can be turned into a dynamic one by changing only those two parts, without creating a new account or code from a provider.", "s36h": "What this tool does", "s37": "Reads the QR code into text, from your camera, image, or pasted contents.", "s38": "Checks the text: its structure must be right, its currency must be rupiah, its country must be Indonesia, and its check code must match. If not, the code is rejected.", "s39": "Changes marker 01 to 12, the sign of a dynamic QRIS code.", "s40": "Removes any old amount and fee (markers 54 to 57), so they do not pile up.", "s41": "Inserts a new marker 54 holding the total you entered, including the extra fee if you chose one, in the right order.", "s42": "Recalculates the marker 63 check code from the whole new contents.", "s43": "Draws the QR code again from that new text, with the white border around it so it scans easily.", "s44": "All of those steps run in this device's browser. Nothing is sent to a server, and this tool is not connected to Bank Indonesia, ASPI, any bank, or any QRIS provider.", "s45h": "The check code is not proof of authenticity", "s46": "The check code in marker 63 is calculated with CRC-16 over the whole contents. Its job is to catch damage, such as a character lost or changed while copying. It is not a digital signature: anyone who knows the method can recalculate a matching check code.", "s47": "That is why safety still comes down to the recipient name shown in the buyer's app. Check that name and the amount before paying, and never stick a QRIS code made with this tool over someone else's QRIS code.", "s48h": "What this tool does not do", "s49": "It does not create a new QRIS account and does not change where payment goes; money still goes to the seller account in the original code.", "s50": "It does not process payments and cannot tell whether a payment has arrived.", "s51": "It does not change the seller name inside the code; the name on the downloaded image is only writing on the picture.", "s52": "It does not guarantee that the amount or extra fee you enter follows your QRIS provider's rules. That remains your responsibility."}};
+  var lang = "id";
+  function t(key) { return STRINGS[lang][key] || STRINGS.id[key] || key; }
+  function apply(next, save) {
+    lang = next === "en" ? "en" : "id";
+    document.documentElement.lang = lang;
+    document.title = t("pageTitle");
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", t("pageDesc"));
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.getElementById("langId").setAttribute("aria-pressed", lang === "id" ? "true" : "false");
+    document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+    if (save) {
+      try { localStorage.setItem("qris-lang", lang); } catch (e) {}
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.set("lang", lang);
+        history.replaceState(null, "", url);
+      } catch (e) {}
+    }
+  }
+  document.getElementById("langId").addEventListener("click", function () { apply("id", true); });
+  document.getElementById("langEn").addEventListener("click", function () { apply("en", true); });
+  var chosen = null;
+  try { chosen = new URLSearchParams(window.location.search).get("lang"); } catch (e) {}
+  if (!chosen) { try { chosen = localStorage.getItem("qris-lang"); } catch (e) {} }
+  apply(chosen === "en" ? "en" : "id", false);
+})();
+</script>
+</body>
+</html>
