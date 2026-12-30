@@ -19,7 +19,8 @@ Tersedia dalam Bahasa Indonesia dan Bahasa Inggris. Bahasa bisa diganti lewat to
 
 ## Isi folder ini
 
-- `index.html` — halaman utamanya. Satu berkas, tanpa huruf atau gambar dari luar.
+- `index.html` — halaman utamanya.
+- `assets/fonts/` — huruf Geist dan Geist Mono, disimpan di sini supaya halaman tidak mengambil apa pun dari luar.
 - `assets/jsqr.min.js` — pembaca kode QR, baru dimuat saat kamera atau gambar dipakai.
 - `assets/qrcode.min.js` — pembuat gambar kode QR, baru dimuat saat QRIS baru dibuat.
 - `assets/LICENSE-jsqr.txt` dan `assets/LICENSE-qrcode.txt` — izin pakai kedua pustaka di atas.
@@ -53,7 +54,8 @@ Available in Indonesian and English. Switch language with the **ID / EN** button
 
 ## What's in this folder
 
-- `index.html` — the main page. One file, with no outside fonts or images.
+- `index.html` — the main page.
+- `assets/fonts/` — the Geist and Geist Mono typefaces, kept here so the page loads nothing from outside.
 - `assets/jsqr.min.js` — reads QR codes; only loaded when the camera or an image is used.
 - `assets/qrcode.min.js` — draws QR code images; only loaded when a new QRIS code is created.
 - `assets/LICENSE-jsqr.txt` and `assets/LICENSE-qrcode.txt` — licences for the two libraries above.
@@ -67,4 +69,5 @@ This is a static page, so it can be published anywhere that serves plain files, 
 ## Credits
 
 - Reading QR codes: [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0.
+- Typefaces: [Geist](https://github.com/vercel/geist-font) by Vercel, SIL Open Font License 1.1 (see `assets/fonts/LICENSE.txt`).
 - Drawing QR codes: [QR Code Generator for JavaScript](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT License.

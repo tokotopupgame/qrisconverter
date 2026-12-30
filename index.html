@@ -5,141 +5,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pengubah QRIS — Tambah Nominal ke QRIS</title>
 <meta name="description" content="Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pindai dengan kamera, unggah gambar, atau tempel isinya. Semua proses berjalan di perangkat ini.">
-<meta name="theme-color" content="#0b3b8f">
+<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pengubah QRIS — Tambah Nominal ke QRIS">
 <meta property="og:description" content="Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, langsung dari perangkat ini.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b3b8f'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23fff'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23e63329'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23fff'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23fff'/%3E%3Crect x='24' y='24' width='3' height='3' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23000'/%3E%3Crect x='6' y='6' width='8' height='8' fill='%23ededed'/%3E%3Crect x='18' y='6' width='8' height='8' fill='%23ff5a5f'/%3E%3Crect x='6' y='18' width='8' height='8' fill='%23ededed'/%3E%3Crect x='19' y='19' width='3' height='3' fill='%23ededed'/%3E%3Crect x='24' y='24' width='3' height='3' fill='%23ededed'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Geist";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist.woff2) format("woff2-variations")}
+@font-face{font-family:"Geist Mono";font-style:normal;font-display:optional;font-weight:100 900;src:url(assets/fonts/geist-mono.woff2) format("woff2-variations")}
 :root{
-  --ink:#17202b; --muted:#44536a; --line:#c9d3e0; --bg:#eef2f7; --card:#fff;
-  --blue:#0b3b8f; --blue-dark:#082c6b; --red:#c81e1e; --green:#0b6e39;
-  --soft:#e8eef7; --radius:14px;
+  --primary:#ededed; --secondary:#9a9a9a; --faint:#8a8a8a; --neutral:#000;
+  --surface:#111; --error:#ff5a5f; --border:#2a2a2a; --accent:#5b9cf0;
+  --font-main:"Geist",system-ui,-apple-system,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,"SF Mono",monospace;
 }
-*{box-sizing:border-box}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:16px; line-height:1.55;
-}
-.wrap{max-width:720px;margin:0 auto;padding:20px 16px 40px}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 18px}
-.brand{display:flex;gap:12px;align-items:center;min-width:0}
-.mark{flex:0 0 auto;width:46px;height:46px;border-radius:11px;background:var(--blue);display:grid;place-items:center}
-h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.01em}
-.lead{margin:14px 0 20px;color:var(--muted);font-size:17px}
-.lang{display:flex;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:3px}
+body{background:var(--neutral);color:var(--primary);font-family:var(--font-mono);line-height:1.5;padding:64px 24px}
+::selection{background:var(--accent);color:#000}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.container{max-width:800px;margin:0 auto}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
+.eyebrow{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary)}
+.lang{display:flex;gap:4px}
 .lang button{
-  border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;
-  min-width:48px;min-height:40px;border-radius:999px;cursor:pointer;padding:6px 12px;
+  font-family:var(--font-mono);font-size:13px;font-weight:500;letter-spacing:.04em;
+  color:var(--secondary);background:transparent;border:1px solid var(--border);border-radius:4px;
+  min-width:48px;min-height:40px;padding:6px 12px;cursor:pointer;
 }
-.lang button[aria-pressed="true"]{background:var(--blue);color:#fff}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px}
-h2{font-size:19px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
-h2 .no{
-  flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;
-  display:grid;place-items:center;font-size:15px;font-weight:700;
+.lang button[aria-pressed="true"]{background:var(--primary);color:#000;border-color:var(--primary);font-weight:600}
+h1{
+  font-family:var(--font-main);font-size:clamp(40px,11vw,64px);font-weight:700;
+  line-height:1.05;letter-spacing:-.04em;text-transform:uppercase;color:var(--primary);
 }
-section+section{margin-top:30px;padding-top:26px;border-top:1px solid var(--line)}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.lead{color:var(--secondary);font-size:15px;max-width:56ch;margin:20px 0 32px}
+.card{background:var(--neutral);border:1px solid var(--border);border-radius:8px;padding:32px;margin-bottom:64px}
+h2,h3{font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--secondary);margin-bottom:12px}
+section+section{margin-top:32px;border-top:1px solid var(--border);padding-top:24px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--border);margin-bottom:32px}
 .tab{
-  font:inherit;font-weight:600;min-height:52px;padding:8px 6px;border-radius:12px;cursor:pointer;
-  border:1px solid var(--line);background:#fff;color:var(--muted);
+  font-family:var(--font-mono);background:none;border:0;border-bottom:2px solid transparent;
+  padding:10px 0;min-height:44px;cursor:pointer;font-size:12px;font-weight:500;
+  color:var(--secondary);text-transform:uppercase;letter-spacing:.06em;
 }
-.tab[aria-selected="true"]{background:var(--soft);border-color:var(--blue);color:var(--blue-dark)}
+.tab[aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
 .camera-box{
-  position:relative;background:#101722;border-radius:var(--radius);overflow:hidden;
-  aspect-ratio:4/3;display:grid;place-items:center;
+  position:relative;background:var(--surface);border:1px solid var(--border);border-radius:4px;
+  overflow:hidden;aspect-ratio:16/9;margin-bottom:20px;display:grid;place-items:center;
 }
-.camera-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.camera-hint{color:#dbe4f0;text-align:center;padding:24px;max-width:320px;margin:0}
+.camera-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.2)}
+.camera-hint{color:var(--secondary);font-size:13px;text-align:center;padding:24px;max-width:340px}
 .frame{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:min(58vw,220px);height:min(58vw,220px);border:3px solid #fff;border-radius:16px;
-  box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none;
+  width:min(58vw,200px);height:min(58vw,200px);border:2px solid var(--primary);
+  box-shadow:0 0 0 1000px rgba(0,0,0,.5);pointer-events:none;overflow:hidden;
 }
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.row .btn{flex:1 1 140px}
+.scan-line{position:absolute;left:0;width:100%;height:1px;background:var(--primary);top:0;animation:scanner 2s linear infinite}
+@keyframes scanner{0%{top:0;opacity:0}50%{opacity:1}100%{top:100%;opacity:0}}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.row .btn{flex:1 1 150px}
 .btn{
-  font:inherit;font-weight:650;min-height:50px;padding:10px 18px;border-radius:12px;cursor:pointer;
-  border:1px solid var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  text-decoration:none;text-align:center;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:10px 18px;font-family:var(--font-mono);font-size:14px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;border-radius:4px;cursor:pointer;
+  border:1px solid transparent;text-decoration:none;text-align:center;
 }
-.btn-primary{background:var(--blue);color:#fff}
-.btn-primary:active{background:var(--blue-dark)}
-.btn-ghost{background:#fff;color:var(--blue-dark);border-color:var(--line)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn-big{width:100%;min-height:56px;font-size:17px;margin-top:20px}
+.btn-primary{background:var(--primary);color:#000}
+.btn-primary:hover{background:#fff}
+.btn-ghost{background:var(--neutral);color:var(--primary);border-color:var(--border)}
+.btn-ghost:hover{background:var(--surface)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn-big{width:100%;margin-top:20px}
 .upload{
-  width:100%;font:inherit;cursor:pointer;background:#fff;color:var(--ink);
-  border:2px dashed var(--line);border-radius:var(--radius);padding:34px 18px;text-align:center;
+  width:100%;font-family:var(--font-mono);cursor:pointer;color:var(--primary);
+  border:1px dashed var(--border);border-radius:4px;padding:40px 18px;text-align:center;background:var(--surface);
 }
-.upload.drag{border-color:var(--blue);background:var(--soft)}
-.upload strong{display:block;font-size:17px;margin-bottom:4px}
-.upload span{color:var(--muted)}
-label{display:block;font-weight:650;margin:0 0 7px}
-.hint{color:var(--muted);font-size:14px;margin:6px 0 0}
-.field{margin-bottom:18px}
+.upload.drag{border-color:var(--primary);background:var(--neutral)}
+.upload svg{display:block;margin:0 auto 10px;color:var(--secondary)}
+.upload strong{display:block;font-size:14px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.upload span{color:var(--secondary);font-size:13px}
+.field{margin-bottom:20px}
+label{display:block;font-size:12px;color:var(--secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.hint{color:var(--faint);font-size:13px;margin-top:8px}
 input,select,textarea{
-  width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;
-  border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:50px;
+  width:100%;background:var(--neutral);border:1px solid var(--border);color:var(--primary);
+  padding:12px 16px;font-family:var(--font-mono);font-size:16px;border-radius:4px;min-height:50px;
 }
 textarea{resize:vertical;min-height:96px;word-break:break-all}
-::placeholder{color:#5b6b82;opacity:1}
-:focus-visible{outline:3px solid #7aa5e8;outline-offset:2px}
-.grid{display:grid;grid-template-columns:1fr;gap:0 16px}
-.found{
-  margin-top:14px;background:#e9f6ee;border:1px solid #a9d8ba;color:#084d28;
-  border-radius:12px;padding:12px 14px;
-}
-.status{margin-top:16px;border-radius:12px;padding:12px 14px;display:none}
+input:focus,select:focus,textarea:focus{border-color:var(--secondary)}
+::placeholder{color:var(--faint);opacity:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.found{margin-top:16px;border:1px solid var(--border);background:var(--surface);color:var(--primary);border-radius:4px;padding:12px 16px;font-size:14px}
+.status{margin-top:16px;border:1px solid var(--border);background:var(--surface);border-radius:4px;padding:12px 16px;font-size:14px;display:none}
 .status.show{display:block}
-.status.ok{background:#e9f6ee;border:1px solid #a9d8ba;color:#084d28}
-.status.err{background:#fdecec;border:1px solid #f3b3b3;color:#7a1010}
-.status.info{background:var(--soft);border:1px solid var(--line);color:var(--blue-dark)}
+.status.ok{color:#7ee2a8}
+.status.err{color:#ff8a8e}
+.status.info{color:var(--secondary)}
 .result{text-align:center}
-.result canvas{max-width:min(100%,380px);height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
-.details{margin:18px auto 4px;max-width:440px;text-align:left}
-.details div{display:flex;justify-content:space-between;gap:18px;padding:9px 2px;border-bottom:1px solid var(--line)}
-.details dt{color:var(--muted)}
-.details dd{margin:0;font-weight:650;text-align:right;overflow-wrap:anywhere}
-.stale{color:var(--red);font-weight:600}
-.note{color:var(--muted);margin:22px 2px 0}
-footer{color:var(--muted);font-size:14px;margin-top:28px;border-top:1px solid var(--line);padding-top:18px}
-footer a{color:var(--blue-dark);font-weight:600}
+.result h2{text-align:left}
+.result canvas{background:#fff;padding:10px;border-radius:4px;margin-bottom:20px;max-width:min(100%,340px);height:auto}
+.details{width:100%;font-size:13px;margin-top:20px;text-align:left}
+.details div{display:flex;justify-content:space-between;gap:18px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.details dt{color:var(--secondary);text-transform:uppercase;letter-spacing:.04em}
+.details dd{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.stale{color:var(--error);font-size:14px;margin-top:16px}
+.footer{border-top:1px solid var(--border);padding-top:64px;margin-top:64px}
+.footer p{color:var(--secondary);font-size:13px;max-width:62ch;margin-bottom:16px}
+.social-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.social-link{color:var(--secondary);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px;min-height:40px}
+.social-link:hover{color:var(--primary)}
 .hidden{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (min-width:600px){
-  .wrap{padding:36px 24px 56px}
-  .card{padding:30px 32px}
-  h1{font-size:34px}
-  .grid{grid-template-columns:1fr 1fr}
-  .camera-box{aspect-ratio:16/9}
+@media (max-width:600px){
+  body{padding:32px 16px 40px}
+  .card{padding:20px 16px;margin-bottom:40px}
+  .tabs{gap:18px;margin-bottom:24px}
+  .camera-box{aspect-ratio:4/3}
+  .grid{grid-template-columns:1fr}
+  .upload{padding:32px 14px}
+  .details div{padding:12px 4px}
+  .footer{padding-top:40px;margin-top:40px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.scan-line{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="container">
   <header>
-    <div class="brand">
-      <span class="mark" aria-hidden="true">
-        <svg width="28" height="28" viewBox="0 0 32 32"><rect x="2" y="2" width="11" height="11" fill="#fff"/><rect x="19" y="2" width="11" height="11" fill="#e63329"/><rect x="2" y="19" width="11" height="11" fill="#fff"/><rect x="20" y="20" width="4" height="4" fill="#fff"/><rect x="26" y="26" width="4" height="4" fill="#fff"/></svg>
-      </span>
-      <h1 data-i18n="title">Pengubah QRIS</h1>
+    <div class="top-row">
+      <p class="eyebrow" data-i18n="eyebrow">Alat QRIS</p>
+      <div class="lang" role="group" aria-label="Bahasa / Language">
+        <button type="button" id="langId" aria-pressed="true">ID</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
     </div>
-    <div class="lang" role="group" aria-label="Bahasa / Language">
-      <button type="button" id="langId" aria-pressed="true">ID</button>
-      <button type="button" id="langEn" aria-pressed="false">EN</button>
-    </div>
+    <h1 data-i18n="title">Pengubah QRIS</h1>
+    <p class="lead" data-i18n="lead">Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.</p>
   </header>
-
-  <p class="lead" data-i18n="lead">Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.</p>
 
   <main class="card">
     <section aria-labelledby="step1">
-      <h2 id="step1"><span class="no" aria-hidden="true">1</span><span data-i18n="step1">Ambil QRIS-nya</span></h2>
+      <h2 id="step1" data-i18n="step1">Ambil QRIS-nya</h2>
 
       <div class="tabs" role="tablist" data-i18n-aria="chooseWay" aria-label="Pilih cara mengambil QRIS">
         <button type="button" class="tab" role="tab" id="tab-camera" aria-controls="panel-camera" aria-selected="true" data-tab="camera" data-i18n="tabCamera">Kamera</button>
@@ -151,7 +159,7 @@ footer a{color:var(--blue-dark);font-weight:600}
         <div class="camera-box">
           <video id="cameraPreview" autoplay muted playsinline></video>
           <p class="camera-hint" id="cameraHint" data-i18n="cameraHint">Kamera belum menyala. Tekan tombol di bawah, lalu arahkan ke kode QRIS.</p>
-          <div class="frame hidden" id="cameraFrame" aria-hidden="true"></div>
+          <div class="frame hidden" id="cameraFrame" aria-hidden="true"><div class="scan-line"></div></div>
         </div>
         <div class="row">
           <button type="button" class="btn btn-primary" id="startCamera" data-i18n="startCamera">Nyalakan kamera</button>
@@ -161,18 +169,22 @@ footer a{color:var(--blue-dark);font-weight:600}
       </div>
 
       <div id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" class="hidden">
-        <button type="button" class="upload" id="dropZone">
-          <strong data-i18n="uploadTitle">Pilih gambar QRIS</strong>
-          <span data-i18n="uploadHint">Tekan di sini untuk memilih gambar, atau seret gambarnya ke kotak ini.</span>
-        </button>
-        <input class="sr" type="file" id="qrImage" accept="image/*" tabindex="-1" aria-hidden="true">
-        <p class="hint" data-i18n="uploadNote">Gambar yang jelas dan tidak miring lebih mudah dibaca. Ukuran paling besar 20 MB.</p>
+        <div class="field">
+          <label data-i18n="uploadLabel">Pilih berkas gambar</label>
+          <button type="button" class="upload" id="dropZone">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <strong data-i18n="uploadTitle">Pilih gambar QRIS</strong>
+            <span data-i18n="uploadHint">Tekan di sini untuk memilih gambar, atau seret gambarnya ke kotak ini.</span>
+          </button>
+          <input class="sr" type="file" id="qrImage" accept="image/*" tabindex="-1" aria-hidden="true">
+          <p class="hint" data-i18n="uploadNote">Gambar yang jelas dan tidak miring lebih mudah dibaca. Ukuran paling besar 20 MB.</p>
+        </div>
       </div>
 
       <div id="panel-manual" role="tabpanel" aria-labelledby="tab-manual" class="hidden">
         <div class="field">
           <label for="qrString" data-i18n="manualLabel">Isi kode QRIS</label>
-          <textarea id="qrString" rows="4" spellcheck="false" autocomplete="off" placeholder="000201010211266..." aria-describedby="manualHint"></textarea>
+          <textarea id="qrString" rows="3" spellcheck="false" autocomplete="off" placeholder="000201010211266..." aria-describedby="manualHint"></textarea>
           <p class="hint" id="manualHint" data-i18n="manualHint">Tempel isi kode QRIS di sini kalau kamu sudah punya isinya dalam bentuk tulisan.</p>
         </div>
       </div>
@@ -182,7 +194,7 @@ footer a{color:var(--blue-dark);font-weight:600}
     </section>
 
     <section aria-labelledby="step2">
-      <h2 id="step2"><span class="no" aria-hidden="true">2</span><span data-i18n="step2">Isi nominalnya</span></h2>
+      <h2 id="step2" data-i18n="step2">Isi nominalnya</h2>
 
       <div class="field">
         <label for="amount" data-i18n="amountLabel">Nominal pembayaran (Rp)</label>
@@ -208,32 +220,36 @@ footer a{color:var(--blue-dark);font-weight:600}
           <label for="feeFixed" data-i18n="feeFixedLabel">Biaya tetap (Rp)</label>
           <input type="text" id="feeFixed" inputmode="numeric" autocomplete="off" placeholder="500">
         </div>
-        <div class="field">
-          <label for="topText" data-i18n="storeLabel">Nama di gambar (boleh kosong)</label>
-          <input type="text" id="topText" maxlength="40" autocomplete="off" data-i18n-ph="storePlaceholder" placeholder="Kosongkan untuk nama dari QRIS">
-        </div>
+      </div>
+
+      <h3 data-i18n="pictureName">Nama di gambar</h3>
+      <div class="field">
+        <label for="topText" data-i18n="storeLabel">Nama toko (boleh kosong)</label>
+        <input type="text" id="topText" maxlength="40" autocomplete="off" data-i18n-ph="storePlaceholder" placeholder="Kosongkan untuk nama dari QRIS">
       </div>
 
       <button type="button" class="btn btn-primary btn-big" id="generateBtn" data-i18n="generate">Buat QRIS baru</button>
     </section>
 
     <section class="result hidden" id="resultSection" aria-labelledby="step3">
-      <h2 id="step3"><span class="no" aria-hidden="true">3</span><span data-i18n="step3">Periksa, lalu unduh</span></h2>
+      <h2 id="step3" data-i18n="step3">Hasilnya</h2>
       <canvas id="canvasPreview" width="720" height="860" role="img" data-i18n-aria="resultAlt" aria-label="Gambar QRIS baru dengan nominal yang sudah terisi"></canvas>
       <dl class="details" id="resultData"></dl>
       <p class="stale hidden" id="staleNote" data-i18n="stale">Ada isian yang berubah. Buat QRIS baru lagi sebelum mengunduh.</p>
       <div class="row">
-        <button type="button" class="btn btn-primary" id="downloadBtn" data-i18n="download">Unduh gambar</button>
+        <button type="button" class="btn btn-ghost" id="downloadBtn" data-i18n="download">Unduh gambar</button>
         <button type="button" class="btn btn-ghost" id="copyBtn" data-i18n="copy">Salin isi kode</button>
       </div>
     </section>
   </main>
 
-  <p class="note" data-i18n="privacy">Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.</p>
-
-  <footer>
+  <footer class="footer">
+    <p data-i18n="privacy">Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.</p>
     <p data-i18n="disclaimer">Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.</p>
-    <p><a href="https://github.com/tokotopupgame/qrisconverter" data-i18n="sourceLink">Lihat kode halaman ini di GitHub</a></p>
+    <h2 data-i18n="links">Tautan</h2>
+    <div class="social-links">
+      <a class="social-link" href="https://github.com/tokotopupgame/qrisconverter" data-i18n="sourceLink">GitHub</a>
+    </div>
   </footer>
 </div>
 <script>
@@ -244,6 +260,7 @@ footer a{color:var(--blue-dark);font-weight:600}
     id: {
       pageTitle: "Pengubah QRIS — Tambah Nominal ke QRIS",
       pageDesc: "Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi. Pindai dengan kamera, unggah gambar, atau tempel isinya. Semua proses berjalan di perangkat ini.",
+      eyebrow: "Alat QRIS",
       title: "Pengubah QRIS",
       lead: "Ubah QRIS biasa menjadi QRIS dengan nominal yang sudah terisi, supaya pembeli tinggal memindai dan membayar.",
       step1: "Ambil QRIS-nya",
@@ -256,6 +273,7 @@ footer a{color:var(--blue-dark);font-weight:600}
       startCamera: "Nyalakan kamera",
       switchCamera: "Ganti kamera",
       stopCamera: "Matikan kamera",
+      uploadLabel: "Pilih berkas gambar",
       uploadTitle: "Pilih gambar QRIS",
       uploadHint: "Tekan di sini untuk memilih gambar, atau seret gambarnya ke kotak ini.",
       uploadNote: "Gambar yang jelas dan tidak miring lebih mudah dibaca. Ukuran paling besar 20 MB.",
@@ -271,18 +289,20 @@ footer a{color:var(--blue-dark);font-weight:600}
       feeBoth: "Persen dan jumlah tetap",
       feePercentLabel: "Biaya persen (%)",
       feeFixedLabel: "Biaya tetap (Rp)",
-      storeLabel: "Nama di gambar (boleh kosong)",
+      pictureName: "Nama di gambar",
+      storeLabel: "Nama toko (boleh kosong)",
       storePlaceholder: "Kosongkan untuk nama dari QRIS",
       generate: "Buat QRIS baru",
       generating: "Sedang membuat…",
-      step3: "Periksa, lalu unduh",
+      step3: "Hasilnya",
       resultAlt: "Gambar QRIS baru dengan nominal yang sudah terisi",
       stale: "Ada isian yang berubah. Buat QRIS baru lagi sebelum mengunduh.",
       download: "Unduh gambar",
       copy: "Salin isi kode",
       privacy: "Semua proses berjalan di perangkat ini. Isi QRIS dan gambar yang kamu pakai tidak dikirim ke mana pun.",
       disclaimer: "Alat bantu mandiri, bukan layanan resmi Bank Indonesia atau ASPI. Selalu periksa nama penerima dan nominalnya sebelum membayar atau membagikan QRIS ini.",
-      sourceLink: "Lihat kode halaman ini di GitHub",
+      links: "Tautan",
+      sourceLink: "GitHub",
       found: "QRIS terbaca",
       merchant: "Nama penerima",
       city: "Kota",
@@ -316,6 +336,7 @@ footer a{color:var(--blue-dark);font-weight:600}
     en: {
       pageTitle: "QRIS Converter — Add an Amount to a QRIS Code",
       pageDesc: "Turn a regular QRIS code into one with the amount already filled in. Scan it with your camera, upload an image, or paste its contents. Everything runs on this device.",
+      eyebrow: "QRIS tool",
       title: "QRIS Converter",
       lead: "Turn a regular QRIS code into one with the amount already filled in, so the buyer only has to scan and pay.",
       step1: "Get the QRIS code",
@@ -328,6 +349,7 @@ footer a{color:var(--blue-dark);font-weight:600}
       startCamera: "Turn camera on",
       switchCamera: "Switch camera",
       stopCamera: "Turn camera off",
+      uploadLabel: "Choose an image file",
       uploadTitle: "Choose a QRIS image",
       uploadHint: "Tap here to choose an image, or drag the image into this box.",
       uploadNote: "A clear, straight image is easier to read. Maximum size is 20 MB.",
@@ -343,18 +365,20 @@ footer a{color:var(--blue-dark);font-weight:600}
       feeBoth: "Percentage and fixed amount",
       feePercentLabel: "Percentage fee (%)",
       feeFixedLabel: "Fixed fee (Rp)",
-      storeLabel: "Name on the image (optional)",
+      pictureName: "Name on the image",
+      storeLabel: "Store name (optional)",
       storePlaceholder: "Leave empty for the QRIS name",
       generate: "Create new QRIS",
       generating: "Creating…",
-      step3: "Check it, then download",
+      step3: "Result",
       resultAlt: "New QRIS image with the amount already filled in",
       stale: "Something changed. Create the QRIS again before downloading.",
       download: "Download image",
       copy: "Copy code contents",
       privacy: "Everything runs on this device. Your QRIS contents and images are not sent anywhere.",
       disclaimer: "An independent helper tool, not an official Bank Indonesia or ASPI service. Always check the recipient name and amount before paying or sharing this QRIS code.",
-      sourceLink: "See this page's code on GitHub",
+      links: "Links",
+      sourceLink: "GitHub",
       found: "QRIS read successfully",
       merchant: "Recipient name",
       city: "City",
@@ -851,10 +875,10 @@ footer a{color:var(--blue-dark);font-weight:600}
       var label = (name || "").trim();
       if (label) {
         var size = 42;
-        ctx.font = "700 " + size + "px system-ui, sans-serif";
+        ctx.font = "700 " + size + "px 'Geist Mono', monospace";
         while (ctx.measureText(label).width > canvas.width - 64 && size > 20) {
           size -= 2;
-          ctx.font = "700 " + size + "px system-ui, sans-serif";
+          ctx.font = "700 " + size + "px 'Geist Mono', monospace";
         }
         while (ctx.measureText(label).width > canvas.width - 64 && label.length > 4) {
           label = label.slice(0, -2).trim() + "…";
@@ -876,7 +900,7 @@ footer a{color:var(--blue-dark);font-weight:600}
       }
 
       ctx.fillStyle = "#17202b";
-      ctx.font = "700 46px system-ui, sans-serif";
+      ctx.font = "700 46px 'Geist Mono', monospace";
       ctx.fillText(STRINGS[lang].money(total), canvas.width / 2, top + qrSize + 58);
     });
   }
